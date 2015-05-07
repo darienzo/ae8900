@@ -1,0 +1,162 @@
+%% F16 properties during subsonic flight
+% Based on equations and data from [3]
+function [C_A,C_N,C_SF,C_L,C_M,C_SM] = aerodata(alpha,phi,rho,mu,V,p,q,r)
+global c l
+
+%%
+% Values of alpha, beta, and delta_h for which the data tables are
+% defined.
+Re_list = [375 750 1500 3000 6000];
+Re_list_short = [375 750 1500 3000];
+alpha_list = [0 15 30 45 60 75 90 105 120 135 150 165 180]*pi/180;
+
+Re = rho*V*c/mu;
+Re_short = Re;
+if Re < Re_list(1)
+    Re = Re_list(1);
+    Re_short = Re_list(1);
+elseif Re > Re_list(end)
+    Re = Re_list(end);
+end
+if Re_short > Re_list_short(end)
+    Re_short = Re_list_short(end);
+end
+if V == 0
+    V = 0.001;
+end
+
+%%
+% Interpolate within the tables to find the value for each force and moment
+% coefficient that corresponds to the input conditions.
+Ca = interp1(Re_list,get_Ca_data(),Re);
+Cn = interp1(Re_list,get_Cn_data(),Re);
+Cn1 = interp1(Re_list,get_Cn1_data(),Re);
+Cnr = interp1(Re_list,get_Cnr_data(),Re);
+Csf1 = interp1(Re_list,get_Csf1_data(),Re);
+Cl = interp1(Re_list,get_Cl_data(),Re);
+Clph1 = interp1(Re_list,get_Clphi_data(),Re);
+Clp = interp1(Re_list,get_Clp_data(),Re);
+Cm = interp1(Re_list,get_Cm_data(),Re);
+Cm1 = interp1(Re_list_short,get_Cm1_data(),Re_short);
+% Cmq = interp2(Re_list,alpha_list,get_Cmq_data(),Re,alpha);
+Cmq = interp1(Re_list,get_Cmq_data(),Re);
+Csm1 = interp1(Re_list,get_Csm1_data(),Re);
+Csm2 = interp1(Re_list,get_Csm2_data(),Re);
+
+%%
+% Calculate the force and moment coefficients
+Sbar = log(16/Re) - 0.5772;
+
+% axial-force coefficient
+C_A = Ca*cos(alpha);
+% normal-force coefficient
+% C_N = (16*pi/Re)*(2*Sbar-1)/(4*Sbar^2)*sin(alpha) + ...
+%     (16*pi/Re)*1/(4*Sbar^2)*sin(alpha)*cos(2*phi);
+C_N = Cn*sin(alpha) + Cn1*sin(alpha)*sin(2*phi) + r*l/(2*V)*Cnr;
+% side-force coefficient
+% C_SF = (16*pi/Re)*1/(4*Sbar^2)*sin(alpha)*sin(2*phi);
+C_SF = Csf1*sin(alpha)*cos(2*phi);
+% Rolling-moment coefficient
+% Clt = 4*pi/Re * d/l;
+C_L = Cl*cos(alpha) + Clph1*sin(alpha)*sin(2*phi) + p*l/(2*V)*Clp;
+% Pitching-moment coefficient
+% Cmt = -Cn*(sin(alpha))^2/6;
+C_M = Cm*cos(alpha) + Cm1*sin(alpha)*cos(2*phi) + q*l/(2*V)*Cmq*sin(alpha)^2;
+% Yawing-moment coefficient
+C_SM = Csm1*sin(2*alpha)*sin(2*phi) + Csm2*sin(alpha)*cos(2*phi);
+
+if isnan(C_A)||isnan(C_N)||isnan(C_SF)||isnan(C_L)||isnan(C_M)||isnan(C_SM)
+    keyboard
+end
+end
+
+%%
+% Data from Table 4
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CA-related data tables %
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+function Ca_data = get_Ca_data()
+% data for alpha=0, varies in Re
+Ca_data = -1*[5.5 2.6 1.3 0.7 0.4];
+end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CN-related data tables %
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+function Cn_data = get_Cn_data()
+% data for alpha=pi/2, varies in Re
+Cn_data = [49.0 28.0 16.5 10.0 5.5];
+end
+
+function Cn1_data = get_Cn1_data()
+% data for alpha=pi/2, varies in Re
+Cn1_data = [1.8 1.2 1.0 0.8 0.8];
+end
+
+function Cnr_data = get_Cnr_data()
+% varies in Re, constant in alpha
+Cnr_data = [-1.6 -0.9 -0.7 -0.5 -0.4];
+end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CSF-related data tables %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+function Csf1_data = get_Csf1_data()
+% data for alpha=pi/2, varies in Re
+Csf1_data = [1.8 1.2 1 0.8 0.8];
+end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CL-related data tables %
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+function Cl_data = get_Cl_data()
+% data for alpha=0, varies in Re
+Cl_data = [0.3 0.7 1.4 2.7 5.4]*10^(-5);
+end
+
+function Clp_data = get_Clp_data()
+% varies in Re, constant in alpha
+Clp_data = [-1.13e-4 -5.65e-5 -2.82e-5 -1.41e-5 -0.71e-5];
+end
+
+function Clphi_data = get_Clphi_data()
+% data for alpha=pi/2, varies in Re
+Clphi_data = [-1.7 -3.4 -6.8 -13 -27];
+end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CSM-related data tables %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+function Csm1_data = get_Csm1_data()
+% data for alpha=pi/4, varies in Re
+Csm1_data = [0.005 0.01 0.02 0.04 0.08];
+end
+
+function Csm2_data = get_Csm2_data()
+% data for alpha=pi/2, varies in Re
+Csm2_data = [-0.039 -0.026 -0.022 -0.017 -0.017];
+end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CM-related data tables %
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+function Cm_data = get_Cm_data()
+% data for alpha=pi/4, varies in Re
+Cm_data = [0.0013 0.0025 0.005 0.01 0.02];
+end
+
+function Cmq_data = get_Cmq_data()
+% data for alpha=pi/2, varies in Re
+Cmq_data = [-1.6 -0.9 -0.7 -0.5 -0.4];
+end
+
+function Cm0_data = get_Cm0_data()
+% data for alpha=0, varies in Re
+Cm0_data = [-0.144 -0.102 -0.092 -0.078 -0.071];
+end
+
+function Cm1_data = get_Cm1_data()
+% data for alpha=pi/4, varies in Re
+Cm1_data = [0.005 0.01 0.02 0.04];
+end
