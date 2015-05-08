@@ -1,6 +1,6 @@
 %% F16 properties during subsonic flight
 % Based on equations and data from [3]
-function [C_A,C_N,C_SF,C_L,C_M,C_SM] = aerodata(alpha,phi,rho,mu,V,p,q,r)
+function [C_A,C_SF,C_N,C_L,C_M,C_SM] = aerodata(alpha,phi,rho,mu,V,p,q,r)
 global c l
 
 %%
@@ -12,15 +12,15 @@ alpha_list = [0 15 30 45 60 75 90 105 120 135 150 165 180]*pi/180;
 
 Re = rho*V*c/mu;
 Re_short = Re;
-if Re < Re_list(1)
-    Re = Re_list(1);
-    Re_short = Re_list(1);
-elseif Re > Re_list(end)
-    Re = Re_list(end);
-end
-if Re_short > Re_list_short(end)
-    Re_short = Re_list_short(end);
-end
+% if Re < Re_list(1)
+%     Re = Re_list(1);
+%     Re_short = Re_list(1);
+% elseif Re > Re_list(end)
+%     Re = Re_list(end);
+% end
+% if Re_short > Re_list_short(end)
+%     Re_short = Re_list_short(end);
+% end
 if V == 0
     V = 0.001;
 end
@@ -28,34 +28,34 @@ end
 %%
 % Interpolate within the tables to find the value for each force and moment
 % coefficient that corresponds to the input conditions.
-Ca = interp1(Re_list,get_Ca_data(),Re);
-Cn = interp1(Re_list,get_Cn_data(),Re);
-Cn1 = interp1(Re_list,get_Cn1_data(),Re);
-Cnr = interp1(Re_list,get_Cnr_data(),Re);
-Csf1 = interp1(Re_list,get_Csf1_data(),Re);
-Cl = interp1(Re_list,get_Cl_data(),Re);
-Clph1 = interp1(Re_list,get_Clphi_data(),Re);
-Clp = interp1(Re_list,get_Clp_data(),Re);
-Cm = interp1(Re_list,get_Cm_data(),Re);
-Cm1 = interp1(Re_list_short,get_Cm1_data(),Re_short);
+Ca = interp1(Re_list,get_Ca_data(),Re,'linear','extrap');
+Cn = interp1(Re_list,get_Cn_data(),Re,'linear','extrap');
+Cn1 = interp1(Re_list,get_Cn1_data(),Re,'linear','extrap');
+Cnr = interp1(Re_list,get_Cnr_data(),Re,'linear','extrap');
+Csf1 = interp1(Re_list,get_Csf1_data(),Re,'linear','extrap');
+Cl = interp1(Re_list,get_Cl_data(),Re,'linear','extrap');
+Clph1 = interp1(Re_list,get_Clphi_data(),Re,'linear','extrap');
+Clp = interp1(Re_list,get_Clp_data(),Re,'linear','extrap');
+Cm = interp1(Re_list,get_Cm_data(),Re,'linear','extrap');
+Cm1 = interp1(Re_list_short,get_Cm1_data(),Re_short,'linear','extrap');
 % Cmq = interp2(Re_list,alpha_list,get_Cmq_data(),Re,alpha);
-Cmq = interp1(Re_list,get_Cmq_data(),Re);
-Csm1 = interp1(Re_list,get_Csm1_data(),Re);
-Csm2 = interp1(Re_list,get_Csm2_data(),Re);
+Cmq = interp1(Re_list,get_Cmq_data(),Re,'linear','extrap');
+Csm1 = interp1(Re_list,get_Csm1_data(),Re,'linear','extrap');
+Csm2 = interp1(Re_list,get_Csm2_data(),Re,'linear','extrap');
 
 %%
 % Calculate the force and moment coefficients
 Sbar = log(16/Re) - 0.5772;
 
-% axial-force coefficient
+% axial-force coefficient (x)
 C_A = Ca*cos(alpha);
-% normal-force coefficient
+% side-force coefficient(y)
+% C_SF = (16*pi/Re)*1/(4*Sbar^2)*sin(alpha)*sin(2*phi);
+C_SF = Csf1*sin(alpha)*cos(2*phi);
+% normal-force coefficient(-z)
 % C_N = (16*pi/Re)*(2*Sbar-1)/(4*Sbar^2)*sin(alpha) + ...
 %     (16*pi/Re)*1/(4*Sbar^2)*sin(alpha)*cos(2*phi);
 C_N = Cn*sin(alpha) + Cn1*sin(alpha)*sin(2*phi) + r*l/(2*V)*Cnr;
-% side-force coefficient
-% C_SF = (16*pi/Re)*1/(4*Sbar^2)*sin(alpha)*sin(2*phi);
-C_SF = Csf1*sin(alpha)*cos(2*phi);
 % Rolling-moment coefficient
 % Clt = 4*pi/Re * d/l;
 C_L = Cl*cos(alpha) + Clph1*sin(alpha)*sin(2*phi) + p*l/(2*V)*Clp;
@@ -122,7 +122,7 @@ end
 
 function Clphi_data = get_Clphi_data()
 % data for alpha=pi/2, varies in Re
-Clphi_data = [-1.7 -3.4 -6.8 -13 -27];
+Clphi_data = [-1.7 -3.4 -6.8 -13 -27]*10^5;
 end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%

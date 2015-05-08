@@ -22,21 +22,20 @@ close all;
 % clear all;
 clc;
 
-global x m2mm
-global R_phi R_theta R_psi
+global x m2mm rad2deg
 
 ANIMATE = 0;
 PLOT = 1;
-m2mm = 10^3;        % convert meters to millimeters
+m2mm = 10^0;        % convert meters to millimeters
+rad2deg = 180/pi;
 
 % Initial values now provided in input gui
 alpha0 = 0;
-vel0 = 0.1;
+vel0 = 10*m2mm;
 alt0 = 1000*m2mm;
-tend = 1.5;
+tend = 2;
 
-% Set rotation rates to optimize to (deg/s)
-R_phi = 2;  R_theta = 10;   R_psi = 10;
+% Set rotation rates to optimize to (rad/s)
 p = 0;  q = 0;  r = 0;
 
 %% State initial conditions
@@ -54,12 +53,11 @@ x0(11) = alpha0;
 x0(12) = 0;
 x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
 x0(14) = x0(11);                            %alpha
-x0(15) = 0;                %phi
 
 x = x0;
 
 x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
-    x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
+    x(9) x(10) alpha0 x(12) x(13) alpha0];
 
 t0 = 0;
 
@@ -68,7 +66,11 @@ tstart = tic;
 % tend = 200;                               % Provided in input gui
 tspan = [t0:0.0001:tend];
 opts = odeset('Events',@ode_events);
-[t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
+[t,x,te,xe] = ode45(@eom,tspan,x0,opts);
+
+% tspan = [t0:0.00001:tend];
+% [t,x] = rk4(@eom,t0,tend,x0,length(tspan));
+% x = x';
 
 toc(tstart)
 
@@ -100,13 +102,13 @@ if PLOT
     subplot(2,3,3), plot(t,x(:,9)/m2mm,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
-    subplot(2,3,4), plot(t,x(:,10)*180/pi,'LineWidth',2), grid on
+    subplot(2,3,4), plot(t,x(:,10)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('phi (deg)')
-    subplot(2,3,5), plot(t,x(:,11)*180/pi,'LineWidth',2), grid on
+    subplot(2,3,5), plot(t,x(:,11)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('theta (deg)')
-    subplot(2,3,6), plot(t,x(:,12)*180/pi,'LineWidth',2), grid on
+    subplot(2,3,6), plot(t,x(:,12)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('psi (deg)')
 
@@ -133,13 +135,13 @@ if PLOT
     subplot(2,3,3), plot(t,x(:,3)/m2mm,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('w (m/s)')
-    subplot(2,3,4), plot(t,x(:,4)*180/pi,'LineWidth',2), grid on
+    subplot(2,3,4), plot(t,x(:,4)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('roll rate (deg/s)')
-    subplot(2,3,5), plot(t,x(:,5)*180/pi,'LineWidth',2), grid on
+    subplot(2,3,5), plot(t,x(:,5)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('pitch rate (deg/s)')
-    subplot(2,3,6), plot(t,x(:,6)*180/pi,'LineWidth',2), grid on
+    subplot(2,3,6), plot(t,x(:,6)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('yaw rate (deg/s)')
         

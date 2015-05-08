@@ -47,7 +47,7 @@ c = 0.0001524*m2mm;      % reference width, m (0.006 in)
 l = 0.045212*m2mm;       % reference length, m (1.78 in)
 S = c*l;            % reference area, m^2
 
-b=3;
+b=0;
 Ixx = Ixx*10^b;
 Iyy = Iyy*10^b;
 m = m*10^b;
@@ -78,14 +78,18 @@ Re = rho*V*c/mu;
 
 X = Cx*qbarS;
 Y = Cy*qbarS;
-Z = Cz*qbarS;
+Z = -Cz*qbarS;
 L =	Cl*qbarS*l;
 M =	Cm*qbarS*c;
 N =	Cn*qbarS*l;
 
-% if abs(t-0.24)<1e-2
-%     keyboard
-% end
+X = 0;
+% Y = 0;
+Z = 0;
+L = 0;
+M = 0;
+N = 0;
+
 %%
 % Determine the time derivatives of the state variables
 % Based on equations 3.6-19 to 3.6-39 from Stengel
@@ -111,12 +115,12 @@ psi_d = (x(5)*sin(x(10)) + x(6)*cos(x(10)))/cos(x(11));
 
 V_d = (x(1)*u_d + x(2)*v_d + x(3)*w_d)/x(13);
 alpha_d = (x(1)*w_d - x(3)*u_d)/(x(1)*x(1) + x(3)*x(3));
-% phi_d = (v_d*x(13) - x(2)*V_d)/(x(13)*x(13)*cos(x(15)));
 
 %%
 % Build state derivative vector
 x_dot = [u_d; v_d; w_d; p_d; q_d; r_d; x_d; y_d; z_d; phi_d; theta_d; psi_d;
-    V_d; alpha_d; phi_d];
-% if isnan(x_dot(13))
-%     keyboard;
-% end
+    V_d; alpha_d;];
+
+if isnan(x_dot(13))
+    keyboard;
+end
