@@ -2,7 +2,9 @@
 % Get the air density, air pressure, tempurature, and speed of sound based
 % on the input altitude.  Based on US 1976 standard atmosphere.
 function [rho,pres,temp,c,mu] = atmos(h)
+global m2mm
 
+h = h/m2mm;
 R = 6371000;        % Earth radius, m
 % convert h from geometric altitude to geopotential altitude
 h = R*h/(R + h);
@@ -22,8 +24,12 @@ viscosity = [1.821 1.789 1.758 1.726 1.694 1.661 1.628 1.595 1.561 ...
 
 %%
 % Interpolate to get values
-pres = interp1(altitude,pressure,h);        % N/m^2
-temp = interp1(altitude,temperature,h);     % K
-rho = interp1(altitude,density,h);          % kg/m^3
-c = 331.3 + 0.606*(temp-273.15);            % m/s
-mu = interp1(altitude,viscosity,h)*10^-5;   % Ns/m^2
+pres = interp1(altitude,pressure,h)/m2mm^2; % pressure, N/m^2
+temp = interp1(altitude,temperature,h);     % temperature, K
+rho = interp1(altitude,density,h)/m2mm^3;   % density, kg/m^3
+c = 331.3 + 0.606*(temp-273.15)*m2mm;       % speed of sound, m/s
+mu = interp1(altitude,viscosity,h)*10^-5/m2mm;   % viscosity, Ns/m^2
+
+if isnan(pres)||isnan(temp)||isnan(rho)||isnan(c)||isnan(mu)
+    keyboard
+end

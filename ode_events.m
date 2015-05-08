@@ -5,6 +5,6 @@ if ~isempty(x)
     isterminal = [1,0];
     direction = [-1,0];
     if x(9) <= 0
-        disp(strcat('Aircraft crashed (altitude<0) at time',32,num2str(t)));
+        disp(strcat('Chaff hit ground (altitude<0) at time',32,num2str(t)));
     end
 end

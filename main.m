@@ -22,17 +22,18 @@ close all;
 % clear all;
 clc;
 
-global x V last_reset
+global x m2mm
 global R_phi R_theta R_psi
 
 ANIMATE = 0;
 PLOT = 1;
+m2mm = 10^3;        % convert meters to millimeters
 
 % Initial values now provided in input gui
 alpha0 = 0;
 vel0 = 0.1;
-alt0 = 1000;
-tend = 5;
+alt0 = 1000*m2mm;
+tend = 1.5;
 
 % Set rotation rates to optimize to (deg/s)
 R_phi = 2;  R_theta = 10;   R_psi = 10;
@@ -74,7 +75,7 @@ toc(tstart)
 %% Plot
 if PLOT
     figure()
-    subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9),'LineWidth',2)
+    subplot(1,2,1), plot3(x(:,7)/m2mm,x(:,8)/m2mm,x(:,9)/m2mm,'LineWidth',2)
         grid on
         xlabel('x')
         ylabel('y')
@@ -90,13 +91,13 @@ if PLOT
         hold off
 
     figure()
-    subplot(2,3,1), plot(t,x(:,7),'LineWidth',2), grid on
+    subplot(2,3,1), plot(t,x(:,7)/m2mm,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('x_i_n_e_r_t_i_a_l (north - m)')
-    subplot(2,3,2), plot(t,x(:,8),'LineWidth',2), grid on
+    subplot(2,3,2), plot(t,x(:,8)/m2mm,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('y_i_n_e_r_t_i_a_l (east - m)')
-    subplot(2,3,3), plot(t,x(:,9),'LineWidth',2), grid on
+    subplot(2,3,3), plot(t,x(:,9)/m2mm,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
     subplot(2,3,4), plot(t,x(:,10)*180/pi,'LineWidth',2), grid on
@@ -110,7 +111,7 @@ if PLOT
         ylabel('psi (deg)')
 
     figure()
-    Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3));
+    Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3))/m2mm;
     subplot(1,3,1), plot(t,Vt,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('velocity (m/s)')
@@ -118,18 +119,18 @@ if PLOT
         grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
-    subplot(1,3,3), plot(t,asin(x(:,2)./Vt)*180/pi,'LineWidth',2), grid on
+    subplot(1,3,3), plot(t,x(:,10)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
-        ylabel('side slip (deg)')
+        ylabel('tilt angle (deg)')
         
     figure()
-    subplot(2,3,1), plot(t,x(:,1),'LineWidth',2), grid on
+    subplot(2,3,1), plot(t,x(:,1)/m2mm,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('u (m/s)')
-    subplot(2,3,2), plot(t,x(:,2),'LineWidth',2), grid on
+    subplot(2,3,2), plot(t,x(:,2)/m2mm,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('v (m/s)')
-    subplot(2,3,3), plot(t,x(:,3),'LineWidth',2), grid on
+    subplot(2,3,3), plot(t,x(:,3)/m2mm,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('w (m/s)')
     subplot(2,3,4), plot(t,x(:,4)*180/pi,'LineWidth',2), grid on

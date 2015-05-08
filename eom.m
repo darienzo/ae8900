@@ -33,22 +33,22 @@ function x_dot = eom(t,x)
 %  dcm.m
 t
 
-global g m Ixx Iyy Izz Ixy Ixz Iyz c l S
+global m2mm g m Ixx Iyy Izz Ixy Ixz Iyz c l S
 
-g = 9.8;            % gravitational acceleration, m/s^2
+g = 9.8*m2mm;       % gravitational acceleration, m/s^2
 m = 2.4494e-7;      % mass, kg (5.40e-7 lb)
-Ixx = 2.5761e-16;   % roll moment of inertia, kg*m^2 (19.0e-17 slug*ft^2)
-Iyy = 4.1759e-11;   % pitch moment of inertia, kg*m^2 (3.08e-11 slug*ft^2)
+Ixx = 2.5761e-16*m2mm^2;   % roll moment of inertia, kg*m^2 (19.0e-17 slug*ft^2)
+Iyy = 4.1759e-11*m2mm^2;   % pitch moment of inertia, kg*m^2 (3.08e-11 slug*ft^2)
 Izz = Iyy;          % yaw moment of inertia, kg*m^2
 Ixz = 0.0;          % product moment of inertia, kg*m^2
 Ixy = 0.0;          % product moment of inertia, kg*m^2
 Iyz = 0.0;          % product moment of inertia, kg*m^2
-c = 0.0001524;      % reference width, m (0.006 in)
-l = 0.045212;       % reference length, m (1.78 in)
+c = 0.0001524*m2mm;      % reference width, m (0.006 in)
+l = 0.045212*m2mm;       % reference length, m (1.78 in)
 S = c*l;            % reference area, m^2
 
-b=9;
-Ixx = Ixx*10^2*b;
+b=3;
+Ixx = Ixx*10^b;
 Iyy = Iyy*10^b;
 m = m*10^b;
 Izz = Iyy;
@@ -64,7 +64,7 @@ Izz = Iyy;
 
 V = x(13);
 alpha = x(14);
-phi = x(15);
+phi = x(10);
 if isnan(phi)
     phi = 0;
 end
@@ -83,9 +83,9 @@ L =	Cl*qbarS*l;
 M =	Cm*qbarS*c;
 N =	Cn*qbarS*l;
 
-if abs(t-0.24)<1e-3
-    keyboard
-end
+% if abs(t-0.24)<1e-2
+%     keyboard
+% end
 %%
 % Determine the time derivatives of the state variables
 % Based on equations 3.6-19 to 3.6-39 from Stengel
@@ -111,7 +111,7 @@ psi_d = (x(5)*sin(x(10)) + x(6)*cos(x(10)))/cos(x(11));
 
 V_d = (x(1)*u_d + x(2)*v_d + x(3)*w_d)/x(13);
 alpha_d = (x(1)*w_d - x(3)*u_d)/(x(1)*x(1) + x(3)*x(3));
-phi_d = (v_d*x(13) - x(2)*V_d)/(x(13)*x(13)*cos(x(15)));
+% phi_d = (v_d*x(13) - x(2)*V_d)/(x(13)*x(13)*cos(x(15)));
 
 %%
 % Build state derivative vector
