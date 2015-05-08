@@ -28,20 +28,25 @@ ANIMATE = 0;
 PLOT = 1;
 m2mm = 10^0;        % convert meters to millimeters
 rad2deg = 180/pi;
-
-% Initial values now provided in input gui
-alpha0 = 0;
 vel0 = 10*m2mm;
 alt0 = 1000*m2mm;
-tend = 2;
+tend = 0.1;
+seed = 123;
+rng(seed);
+
+alpha0 = pi/2*rand(1)
+phi0 = pi/2*rand(1)
+psi0 = pi/2*rand(1)
+v0 = rand(1);
+w0 = rand(1);
 
 % Set rotation rates to optimize to (rad/s)
 p = 0;  q = 0;  r = 0;
 
 %% State initial conditions
-x0(1) = vel0*cos(alpha0);
-x0(2) = 0;
-x0(3) = vel0*sin(alpha0);
+x0(1) = vel0;
+x0(2) = v0;
+x0(3) = w0;
 x0(4) = p;
 x0(5) = q;
 x0(6) = r;

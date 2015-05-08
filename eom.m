@@ -85,9 +85,9 @@ N =	Cn*qbarS*l;
 % X = 0;
 % Y = 0;
 % Z = 0;
-L = 0;
-M = 0;
-N = 0;
+% L = 0;
+% M = 0;
+% N = 0;
 
 %%
 % Determine the time derivatives of the state variables
