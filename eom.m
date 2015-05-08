@@ -23,7 +23,6 @@ function x_dot = eom(t,x)
 %       x(12) = psi (yaw)
 %       x(13) = V (total velocity)
 %       x(14) = alpha (angle of attack)
-%       x(15) = phi (angle of tilt)
 %
 % Output:
 %  Time derivative of state vector x
@@ -64,16 +63,16 @@ Izz = Iyy;
 
 V = x(13);
 alpha = x(14);
-phi = x(10);
-if isnan(phi)
-    phi = 0;
+tilt = x(15);
+if isnan(tilt)
+    tilt = 0;
 end
 mach = V/a;
 qbar = 0.5*rho*V^2;
 qbarS = qbar*S;
 Re = rho*V*c/mu;
 
-[Cx,Cy,Cz,Cl,Cm,Cn] = aerodata(alpha,phi,rho,mu,V, ...
+[Cx,Cy,Cz,Cl,Cm,Cn] = aerodata(alpha,tilt,rho,mu,V, ...
     x(4),x(5),x(6));
 
 X = Cx*qbarS;
@@ -83,9 +82,9 @@ L =	Cl*qbarS*l;
 M =	Cm*qbarS*c;
 N =	Cn*qbarS*l;
 
-X = 0;
+% X = 0;
 % Y = 0;
-Z = 0;
+% Z = 0;
 L = 0;
 M = 0;
 N = 0;
@@ -115,11 +114,12 @@ psi_d = (x(5)*sin(x(10)) + x(6)*cos(x(10)))/cos(x(11));
 
 V_d = (x(1)*u_d + x(2)*v_d + x(3)*w_d)/x(13);
 alpha_d = (x(1)*w_d - x(3)*u_d)/(x(1)*x(1) + x(3)*x(3));
+tilt_d = (v_d*x(13) - x(2)*V_d)/(x(13)*x(13)*cos(x(15)));
 
 %%
 % Build state derivative vector
 x_dot = [u_d; v_d; w_d; p_d; q_d; r_d; x_d; y_d; z_d; phi_d; theta_d; psi_d;
-    V_d; alpha_d;];
+    V_d; alpha_d; tilt_d];
 
 if isnan(x_dot(13))
     keyboard;

@@ -53,11 +53,12 @@ x0(11) = alpha0;
 x0(12) = 0;
 x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
 x0(14) = x0(11);                            %alpha
+x0(15) = 0;                                 %tilt angle
 
 x = x0;
 
 x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
-    x(9) x(10) alpha0 x(12) x(13) alpha0];
+    x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
 
 t0 = 0;
 
@@ -113,7 +114,7 @@ if PLOT
         ylabel('psi (deg)')
 
     figure()
-    Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3))/m2mm;
+    Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3).^2)/m2mm;
     subplot(1,3,1), plot(t,Vt,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('velocity (m/s)')
@@ -121,7 +122,7 @@ if PLOT
         grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
-    subplot(1,3,3), plot(t,x(:,10)*180/pi,'LineWidth',2), grid on
+    subplot(1,3,3), plot(t,x(:,15)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('tilt angle (deg)')
         
