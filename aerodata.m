@@ -8,7 +8,6 @@ global c l
 % defined.
 Re_list = [375 750 1500 3000 6000];
 Re_list_short = [375 750 1500 3000];
-alpha_list = [0 15 30 45 60 75 90 105 120 135 150 165 180]*pi/180;
 
 Re = rho*V*c/mu;
 Re_short = Re;

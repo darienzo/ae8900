@@ -1,9 +1,11 @@
 /*
- * Aircraft equations of motion
+ * Chaff equations of motion
  *
- * Determine derivative of state variables based on aircraft flight
+ * Determine derivative of state variables based on chaff flight
  * dynamics
  */
+#include <iostream>
+using namespace std;
 
 void eom_cpp( DifferentialEquation *f ){
   /*
@@ -65,22 +67,27 @@ void eom_cpp( DifferentialEquation *f ){
     const double l = 0.045212;      // reference length, m (1.78 in)
     const double S = c*l;           // reference area, m^2
     
-    const double 
+    int list_size = 5;
+    double Re_list[5] = {375, 750, 1500, 3000, 6000};
+    IntermediateState Cx_data[5] = {-5.5, -2.6, -1.3, -0.7, -0.4};
 
-    double   Cx;
-    double   Cy;
-    double   Cz;
-    double   Cl;
-    double   Cm;
-    double   Cn;
-    double   qbar;
-    double   qbarS;
-    double   X;
-    double   Y;
-    double   Z;
-    double   L;
-    double   M;
-    double   N;
+    IntermediateState   Cx;
+    IntermediateState   Cy;
+    IntermediateState   Cz;
+    IntermediateState   Cl;
+    IntermediateState   Cm;
+    IntermediateState   Cn;
+    IntermediateState   rho;
+    IntermediateState   mu;
+    IntermediateState   qbar;
+    IntermediateState   qbarS;
+    IntermediateState   Re;
+    IntermediateState   X;
+    IntermediateState   Y;
+    IntermediateState   Z;
+    IntermediateState   L;
+    IntermediateState   M;
+    IntermediateState   N;
     IntermediateState   c_phi;
     IntermediateState   s_phi;
     IntermediateState   c_th;
@@ -104,13 +111,27 @@ void eom_cpp( DifferentialEquation *f ){
     IntermediateState  d_alpha;
     IntermediateState  d_beta;
     
+    IntermediateState Ca, Cn1, Cnr, Csf1, Clp, Clphi, Csm1, Csm2,
+            Cmq, Cm0, Cm1;
+    
+    // Get qbarS
+    rho = 1;
+    mu = 1;
+    qbar = 0.5*rho*V*V;
+    qbarS = qbar*S;
+    Re = rho*V*c/mu;
+    
     // Get force coefficients
-    Cx = 0.001;
-    Cy = 0.001;
-    Cz = 0.001;
+    /*Ca = 1636.4*exp(-1.2515/Re) - 1636.4;
+    Cx = Ca*cos(alpha);
+    Cy = 0.001*sin(alpha)*cos(2*phi);
+    Cz = 0.001*sin(alpha) + 0.001*sin(alpha)*sin(2*phi) + r*l/(2*V)*0.001;
     Cl = 0.001;
     Cm = 0.001;
-    Cn = 0.001;
+    Cn = 0.001;*/
+    aerodata(alpha, phi, Re, p, q, r, l, V, Cx, Cy, Cz, Cl, Cm, Cn);
+    //cout << "Cx: " << Cx << " Cy: " << Cy << " Cz: " << Cz << " Cl: " << Cl
+    //        << " Cm: " << Cm << " Cn: " << Cn;
     
     // Get forces    
     X = Cx*qbarS;
@@ -167,4 +188,20 @@ void eom_cpp( DifferentialEquation *f ){
 	*f << dot(beta) == d_beta;
 
 }
-
+/*
+double lin_interp(double xdata[], double ydata[], int N, double x) {
+    double y;
+    
+    if(x <= xdata[0]) {
+        y = ydata[0];
+    } else if(x >= xdata[N-1]) {
+        y = ydata[N];
+    }
+    for(int j = 0; j < N-1; j++) {
+        if(x>xdata[j] && x<xdata[j+1]) {
+            y = (1 - x)*xdata[j] + x*xdata[j+1];
+        }
+    }
+    return y;
+}
+ */

@@ -72,7 +72,8 @@ function [ INCLUDELIST ] = MODEL_INCLUDE( )
     % examples/integrator/getting_started_othercppfile.m
     
     addOtherCppFile('../examples/integrator/getting_started_othercppfile.cpp');
-   
+%     addOtherCppFile('../../../lin_interp.cpp');
+    addOtherCppFile('../../../aerodata.cpp');
     
     
     
