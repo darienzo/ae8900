@@ -19,26 +19,37 @@ function main()
 
 % set(findall(0,'type','figure'), 'HandleVisibility', 'off');
 close all;
-% clear all;
+clear all;
 clc;
 
-global x m2mm rad2deg
+global rad2deg
 
 ANIMATE = 0;
 PLOT = 1;
-m2mm = 10^0;        % convert meters to millimeters
+RANDOM_IC = 0;
 rad2deg = 180/pi;
-vel0 = 10*m2mm;
-alt0 = 1000*m2mm;
-tend = 0.1;
+vel0 = 10;
+alt0 = 1000;
+N = 1;
+tend = 0.001;
+
 seed = 123;
 rng(seed);
 
-alpha0 = pi/2*rand(1)
-phi0 = pi/2*rand(1)
-psi0 = pi/2*rand(1)
-v0 = rand(1);
-w0 = rand(1);
+for n=1:N
+if RANDOM_IC
+    alpha0 = pi/2*rand(1)-pi/4
+    phi0 = pi/2*rand(1)-pi/4
+    psi0 = pi/2*rand(1)-pi/4
+    v0 = rand(1);
+    w0 = rand(1);
+else
+    alpha0 = 0;
+    phi0 = 0;
+    psi0 = 0;
+    v0 = 0;
+    w0 = 0;
+end
 
 % Set rotation rates to optimize to (rad/s)
 p = 0;  q = 0;  r = 0;
@@ -53,103 +64,138 @@ x0(6) = r;
 x0(7) = 0;
 x0(8) = 0;
 x0(9) = alt0;
-x0(10) = 0;
+x0(10) = phi0;
 x0(11) = alpha0;
-x0(12) = 0;
+x0(12) = psi0;
 x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
 x0(14) = x0(11);                            %alpha
 x0(15) = 0;                                 %tilt angle
 
-x = x0;
-
-x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
-    x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
+% x = x0;
+% 
+% x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
+%     x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
 
 t0 = 0;
 
 %% Simulation
 tstart = tic;
-% tend = 200;                               % Provided in input gui
-tspan = [t0:0.0001:tend];
-opts = odeset('Events',@ode_events);
-[t,x,te,xe] = ode45(@eom,tspan,x0,opts);
 
+% % ode45
+% tspan = [t0:0.0001:tend];
+% opts = odeset('Events',@ode_events);
+% [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+% x(n,:,:) = x_tmp;
+
+% % rk4
 % tspan = [t0:0.00001:tend];
-% [t,x] = rk4(@eom,t0,tend,x0,length(tspan));
-% x = x';
+% [t,x_tmp] = rk4(@eom,t0,tend,x0,length(tspan));
+% x(n,:,:) = x_tmp';
+
+% acado
+settings = ACADOintegratorsSettings;
+% settings.Model = { @eom };        % matlab version
+settings.Model = 'eom_cpp';         % cpp version
+settings.Integrator = 'RK45';
+settings.Tolerance = 1e-2;
+settings.MaxNumberOfSteps = 10000000;
+settings.MinimumStepSize = 1e-15;
+settings.InitialStepSize = 1e-3;
+[ xend, output ] = ACADOintegrators( settings,x0',t0,tend )
+t = output.xTrajectory(:,1);
+x(n,:,:) = output.xTrajectory(:,2:end);
 
 toc(tstart)
+end
 
 %% Plot
 if PLOT
     figure()
-    subplot(1,2,1), plot3(x(:,7)/m2mm,x(:,8)/m2mm,x(:,9)/m2mm,'LineWidth',2)
+    hold on
+%     for n=1:N
+        subplot(1,2,1), plot3(x(:,:,7),x(:,:,8),x(:,:,9),'LineWidth',2)
         grid on
         xlabel('x')
         ylabel('y')
         zlabel('z')
-    subplot(1,2,2), plot(t,x(:,7),'LineWidth',2), grid on
+        
+        subplot(1,2,2), plot(t,x(:,:,7),'LineWidth',2), grid on
         hold on
-        plot(t,x(:,8),'r','LineWidth',2)
-        plot(t,x(:,9),'g','LineWidth',2)
+        plot(t,x(:,:,8),'r','LineWidth',2)
+        plot(t,x(:,:,9),'g','LineWidth',2)
         xlim([0 tend])
         legend('north (m)','east (m)','altitude (m)')
         xlabel('time (s)')
         ylabel('position (m)')
-        hold off
+%     end
+    hold off
 
     figure()
-    subplot(2,3,1), plot(t,x(:,7)/m2mm,'LineWidth',2), grid on
+    hold on
+%     for n=1:N
+    subplot(2,3,1), plot(t,x(:,:,7),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('x_i_n_e_r_t_i_a_l (north - m)')
-    subplot(2,3,2), plot(t,x(:,8)/m2mm,'LineWidth',2), grid on
+    subplot(2,3,2), plot(t,x(:,:,8),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('y_i_n_e_r_t_i_a_l (east - m)')
-    subplot(2,3,3), plot(t,x(:,9)/m2mm,'LineWidth',2), grid on
+    subplot(2,3,3), plot(t,x(:,:,9),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
-    subplot(2,3,4), plot(t,x(:,10)*rad2deg,'LineWidth',2), grid on
+    subplot(2,3,4), plot(t,x(:,:,10),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('phi (deg)')
-    subplot(2,3,5), plot(t,x(:,11)*rad2deg,'LineWidth',2), grid on
+    subplot(2,3,5), plot(t,x(:,:,11)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('theta (deg)')
-    subplot(2,3,6), plot(t,x(:,12)*rad2deg,'LineWidth',2), grid on
+    subplot(2,3,6), plot(t,x(:,:,12)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('psi (deg)')
+    %    end
+    hold off
 
     figure()
-    Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3).^2)/m2mm;
-    subplot(1,3,1), plot(t,Vt,'LineWidth',2), grid on
+    hold on
+%     for n=1:N
+    for i=1:N
+        Vt(i,:) = sqrt(x(i,:,1).^2+x(i,:,2).^2+x(i,:,3).^2);
+    end
+    subplot(1,3,1), plot(t,Vt(:,:),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('velocity (m/s)')
-    subplot(1,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi,'LineWidth',2)
+    subplot(1,3,2), plot(t,atan2(x(:,:,3),x(:,:,1))*rad2deg,'LineWidth',2)
         grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
-    subplot(1,3,3), plot(t,x(:,15)*rad2deg,'LineWidth',2), grid on
+    subplot(1,3,3), plot(t,x(:,:,15)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('tilt angle (deg)')
+%     end
+    hold off
         
     figure()
-    subplot(2,3,1), plot(t,x(:,1)/m2mm,'LineWidth',2), grid on
+    hold on
+%     for n=1:N
+    subplot(2,3,1), plot(t,x(:,:,1),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('u (m/s)')
-    subplot(2,3,2), plot(t,x(:,2)/m2mm,'LineWidth',2), grid on
+    subplot(2,3,2), plot(t,x(:,:,2),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('v (m/s)')
-    subplot(2,3,3), plot(t,x(:,3)/m2mm,'LineWidth',2), grid on
+    subplot(2,3,3), plot(t,x(:,:,3),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('w (m/s)')
-    subplot(2,3,4), plot(t,x(:,4)*rad2deg,'LineWidth',2), grid on
+    subplot(2,3,4), plot(t,x(:,:,4)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('roll rate (deg/s)')
-    subplot(2,3,5), plot(t,x(:,5)*rad2deg,'LineWidth',2), grid on
+    subplot(2,3,5), plot(t,x(:,:,5)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('pitch rate (deg/s)')
-    subplot(2,3,6), plot(t,x(:,6)*rad2deg,'LineWidth',2), grid on
+    subplot(2,3,6), plot(t,x(:,:,6)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('yaw rate (deg/s)')
+%     end
+    hold off
         
     set(findall(gcf,'type','text'),'FontSize',10)
 end

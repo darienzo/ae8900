@@ -1,7 +1,7 @@
 %% Aircraft equations of motion
 % Determine derivative of state variables based on aircraft flight
 % dynamics
-function x_dot = eom(t,x)
+function x_dot = eom(t,x,xx,yy,zz)
 %%
 % Based on Robert Stengel's [1] Flight Dynamics slides:
 % http://www.princeton.edu/~stengel/MAE331Lecture10.pdf
@@ -23,6 +23,7 @@ function x_dot = eom(t,x)
 %       x(12) = psi (yaw)
 %       x(13) = V (total velocity)
 %       x(14) = alpha (angle of attack)
+%       x(15) = beta (angle of tilt)
 %
 % Output:
 %  Time derivative of state vector x
@@ -32,25 +33,19 @@ function x_dot = eom(t,x)
 %  dcm.m
 t
 
-global m2mm g m Ixx Iyy Izz Ixy Ixz Iyz c l S
+global g m Ixx Iyy Izz Ixy Ixz Iyz c l S
 
-g = 9.8*m2mm;       % gravitational acceleration, m/s^2
+g = 9.8;            % gravitational acceleration, m/s^2
 m = 2.4494e-7;      % mass, kg (5.40e-7 lb)
-Ixx = 2.5761e-16*m2mm^2;   % roll moment of inertia, kg*m^2 (19.0e-17 slug*ft^2)
-Iyy = 4.1759e-11*m2mm^2;   % pitch moment of inertia, kg*m^2 (3.08e-11 slug*ft^2)
+Ixx = 2.5761e-16;   % roll moment of inertia, kg*m^2 (19.0e-17 slug*ft^2)
+Iyy = 4.1759e-11;   % pitch moment of inertia, kg*m^2 (3.08e-11 slug*ft^2)
 Izz = Iyy;          % yaw moment of inertia, kg*m^2
 Ixz = 0.0;          % product moment of inertia, kg*m^2
 Ixy = 0.0;          % product moment of inertia, kg*m^2
 Iyz = 0.0;          % product moment of inertia, kg*m^2
-c = 0.0001524*m2mm;      % reference width, m (0.006 in)
-l = 0.045212*m2mm;       % reference length, m (1.78 in)
+c = 0.0001524;      % reference width, m (0.006 in)
+l = 0.045212;       % reference length, m (1.78 in)
 S = c*l;            % reference area, m^2
-
-b=0;
-Ixx = Ixx*10^b;
-Iyy = Iyy*10^b;
-m = m*10^b;
-Izz = Iyy;
 
 %%
 % Get atmospheric data
@@ -67,7 +62,6 @@ tilt = x(15);
 if isnan(tilt)
     tilt = 0;
 end
-mach = V/a;
 qbar = 0.5*rho*V^2;
 qbarS = qbar*S;
 Re = rho*V*c/mu;

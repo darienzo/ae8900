@@ -1,0 +1,6 @@
+run times for 1s simulation:
+
+RK4.m	-	1438s
+ode45	-	2408s
+ode15s	-	2159s
+acado	-	3155s
