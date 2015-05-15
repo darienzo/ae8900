@@ -66,7 +66,7 @@ qbar = 0.5*rho*V^2;
 qbarS = qbar*S;
 Re = rho*V*c/mu;
 
-[Cx,Cy,Cz,Cl,Cm,Cn] = aerodata(alpha,tilt,rho,mu,V, ...
+[Cx,Cy,Cz,Cl,Cm,Cn] = aerodata_curve(alpha,tilt,rho,mu,V, ...
     x(4),x(5),x(6));
 
 X = Cx*qbarS;

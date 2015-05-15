@@ -113,6 +113,7 @@ void eom_cpp( DifferentialEquation *f ){
     
     IntermediateState Ca, Cn1, Cnr, Csf1, Clp, Clphi, Csm1, Csm2,
             Cmq, Cm0, Cm1;
+    IntermediateState c_a, s_a, s_2a, c_2p, s_2p;
     
     // Get qbarS
     rho = 1;
@@ -121,17 +122,35 @@ void eom_cpp( DifferentialEquation *f ){
     qbarS = qbar*S;
     Re = rho*V*c/mu;
     
+    // Define trig functions
+    c_phi = cos(phi);
+    s_phi = sin(phi);
+    c_th = cos(theta);
+    s_th = sin(theta);
+    c_psi = cos(psi);
+    s_psi = sin(psi);
+    
+    c_a = cos(alpha);
+    s_a = sin(alpha);
+    s_2a = sin(2*alpha);
+    c_2p = cos(2*phi);
+    s_2p = sin(2*phi);
+    
     // Get force coefficients
-    /*Ca = 1636.4*exp(-1.2515/Re) - 1636.4;
-    Cx = Ca*cos(alpha);
-    Cy = 0.001*sin(alpha)*cos(2*phi);
-    Cz = 0.001*sin(alpha) + 0.001*sin(alpha)*sin(2*phi) + r*l/(2*V)*0.001;
-    Cl = 0.001;
+    //aerodata(alpha, phi, Re, p, q, r, l, V, Cx, Cy, Cz, Cl, Cm, Cn);
+    //Cx = -2*c_a;
+    //Cy = 1*s_a*c_2p;
+    //Cz = 15*s_a + 1*s_a*s_2p + r*l/(2*V)*(-0.5);
+    Cl = 0.001*cos(alpha) + 0.001*sin(alpha)*sin(2*phi) + p*l/(2*V)*Clp;
     Cm = 0.001;
-    Cn = 0.001;*/
-    aerodata(alpha, phi, Re, p, q, r, l, V, Cx, Cy, Cz, Cl, Cm, Cn);
-    //cout << "Cx: " << Cx << " Cy: " << Cy << " Cz: " << Cz << " Cl: " << Cl
-    //        << " Cm: " << Cm << " Cn: " << Cn;
+    Cn = 0.001;
+    
+    Cx = 0.00;
+    Cy = 0.00;
+    Cz = 0.00;
+    //Cl = 0.000;
+    //Cm = 0.00;
+    //Cn = 0.00;
     
     // Get forces    
     X = Cx*qbarS;
@@ -140,14 +159,6 @@ void eom_cpp( DifferentialEquation *f ){
     L =	Cl*qbarS*l;
     M =	Cm*qbarS*c;
     N =	Cn*qbarS*l;
-    
-    // Get trig of angles
-    c_phi = cos(phi);
-    s_phi = sin(phi);
-    c_th = cos(theta);
-    s_th = sin(theta);
-    c_psi = cos(psi);
-    s_psi = sin(psi);
     
     // Get derivatives
     d_u = X/m - g*s_th + r*v - q*w;

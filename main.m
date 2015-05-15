@@ -31,7 +31,7 @@ rad2deg = 180/pi;
 vel0 = 10;
 alt0 = 1000;
 N = 1;
-tend = 0.001;
+tend = 0.1;
 
 seed = 123;
 rng(seed);
@@ -88,7 +88,7 @@ tstart = tic;
 % x(n,:,:) = x_tmp;
 
 % % rk4
-% tspan = [t0:0.00001:tend];
+% tspan = [t0:1e-8:tend];
 % [t,x_tmp] = rk4(@eom,t0,tend,x0,length(tspan));
 % x(n,:,:) = x_tmp';
 
@@ -99,8 +99,8 @@ settings.Model = 'eom_cpp';         % cpp version
 settings.Integrator = 'RK45';
 settings.Tolerance = 1;
 settings.MaxNumberOfSteps = 1000000000;
-settings.MinimumStepSize = 1e-20;
-settings.InitialStepSize = 1e-7;
+settings.MinimumStepSize = 1e-25;
+settings.InitialStepSize = 1e-4;
 [ xend, output ] = ACADOintegrators( settings,x0',t0,tend )
 t = output.xTrajectory(:,1);
 x(n,:,:) = output.xTrajectory(:,2:end);
