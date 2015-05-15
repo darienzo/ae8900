@@ -109,25 +109,25 @@ title('Clp')
 hold off
 grid on
 
-% Clphi = nlinfit(Re_list,Clphi_data,linfun,[-447.8853 3333.3])
-% y = linfun(Clphi,t);
-% figure(8)
-% hold on
-% plot(Re_list,Clphi_data,'.')
-% plot(t,y,'r')
-% title('Clphi')
-% hold off
-% grid on
+Clphi = nlinfit(Re_list,Clphi_data,linfun,[-447.8853 3333.3])
+y = linfun(Clphi,t);
+figure(8)
+hold on
+plot(Re_list,Clphi_data,'.')
+plot(t,y,'r')
+title('Clphi')
+hold off
+grid on
 
-% Csm1 = nlinfit(Re_list,Csm1_data,linfun,[1.3333e-5 1.9717e-14])
-% y = linfun(Csm1,t);
-% figure(9)
-% hold on
-% plot(Re_list,Csm1_data,'.')
-% plot(t,y,'r')
-% title('Csm1')
-% hold off
-% grid on
+Csm1 = nlinfit(Re_list,Csm1_data,linfun,[1.3333e-5 1.9717e-14])
+y = linfun(Csm1,t);
+figure(9)
+hold on
+plot(Re_list,Csm1_data,'.')
+plot(t,y,'r')
+title('Csm1')
+hold off
+grid on
 
 % Csm2 = nlinfit(Re_list,Csm2_data,expfun,[7.2642 -1.2278 -7.2792])
 Csm2 = nlinfit(Re_list,Csm2_data,expfun,[33.0106 -0.6674 -33.0221])
@@ -140,15 +140,15 @@ title('Csm2')
 hold off
 grid on
 
-% Cm = nlinfit(Re_list,Cm_data,linfun,[3.3287e-6 2.0833e-5])
-% y = linfun(Cm,t);
-% figure(11)
-% hold on
-% plot(Re_list,Cm_data,'.')
-% plot(t,y,'r')
-% title('Cm')
-% hold off
-% grid on
+Cm = nlinfit(Re_list,Cm_data,linfun,[3.3287e-6 2.0833e-5])
+y = linfun(Cm,t);
+figure(11)
+hold on
+plot(Re_list,Cm_data,'.')
+plot(t,y,'r')
+title('Cm')
+hold off
+grid on
 
 % Cmq = nlinfit(Re_list,Cmq_data,expfun,[-4.0471 99.7253 3.6854])
 Cmq = nlinfit(Re_list,Cmq_data,expfun,[-0.1737 1818.2 -0.203])
@@ -172,12 +172,12 @@ title('Cm0')
 hold off
 grid on
 
-% Cm1 = nlinfit(Re_list_short,Cm1_data,linfun,[1.3333e-5 -2.6818e-14])
-% y = linfun(Cm1,t_short);
-% figure(14)
-% hold on
-% plot(Re_list_short,Cm1_data,'.')
-% plot(t_short,y,'r')
-% title('Cm1')
-% hold off
-% grid on
+Cm1 = nlinfit(Re_list_short,Cm1_data,linfun,[1.3333e-5 -2.6818e-14])
+y = linfun(Cm1,t_short);
+figure(14)
+hold on
+plot(Re_list_short,Cm1_data,'.')
+plot(t_short,y,'r')
+title('Cm1')
+hold off
+grid on

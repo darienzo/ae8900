@@ -138,17 +138,17 @@ void eom_cpp( DifferentialEquation *f ){
     
     // Get force coefficients
     //aerodata(alpha, phi, Re, p, q, r, l, V, Cx, Cy, Cz, Cl, Cm, Cn);
-    //Cx = -2*c_a;
-    //Cy = 1*s_a*c_2p;
-    //Cz = 15*s_a + 1*s_a*s_2p + r*l/(2*V)*(-0.5);
-    Cl = 0.001*cos(alpha) + 0.001*sin(alpha)*sin(2*phi) + p*l/(2*V)*Clp;
-    Cm = 0.001;
-    Cn = 0.001;
+    Cx = -2*c_a;
+    Cy = 1*s_a*c_2p;
+    Cz = 15*s_a + 1*s_a*s_2p + r*l/(2*V)*(-0.5);
+    //Cl = (1e-5)*cos(alpha) + (-1e6)*sin(alpha)*sin(2*phi) + p*l/(2*V)*(-5e-5);
+    Cm = 0.006*c_a + 0.01*s_a*c_2p + q*l/(2*V)*(-1)*s_a*s_a;
+    Cn = 0.02*s_2a*s_2p + (-0.025)*s_a*c_2p;
     
-    Cx = 0.00;
-    Cy = 0.00;
-    Cz = 0.00;
-    //Cl = 0.000;
+    //Cx = 0.00;
+    //Cy = 0.00;
+    //Cz = 0.00;
+    Cl = 0.000;
     //Cm = 0.00;
     //Cn = 0.00;
     
