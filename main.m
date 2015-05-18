@@ -29,7 +29,7 @@ PLOT = 1;
 RANDOM_IC = 0;
 rad2deg = 180/pi;
 deg2rad = pi/180;
-vel0 = 10;
+vel0 = 0.1;
 alt0 = 1000;
 N = 1;
 tend = 1;
@@ -48,7 +48,7 @@ else
     alpha0 = 0*deg2rad;
     phi0 = 0*deg2rad;
     psi0 = 0*deg2rad;
-    v0 = 10;
+    v0 = 0.2;
     w0 = 0;
 end
 
@@ -70,7 +70,7 @@ x0(11) = alpha0;
 x0(12) = psi0;
 x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
 x0(14) = x0(11);                            %alpha
-x0(15) = 0;                                 %tilt angle
+x0(15) = x0(2)/x0(13);                      %tilt angle
 
 % x = x0;
 % 
