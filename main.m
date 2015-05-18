@@ -22,32 +22,33 @@ close all;
 clear all;
 clc;
 
-global rad2deg
+global rad2deg deg2rad
 
 ANIMATE = 0;
 PLOT = 1;
 RANDOM_IC = 0;
 rad2deg = 180/pi;
+deg2rad = pi/180;
 vel0 = 10;
 alt0 = 1000;
 N = 1;
-tend = 0.1;
+tend = 1;
 
 seed = 123;
 rng(seed);
 
 for n=1:N
 if RANDOM_IC
-    alpha0 = pi/2*rand(1)-pi/4
-    phi0 = pi/2*rand(1)-pi/4
-    psi0 = pi/2*rand(1)-pi/4
-    v0 = rand(1);
-    w0 = rand(1);
+    alpha0 = (25*rand(1)-12.5)*deg2rad
+    phi0 = (2*rand(1)-1)*deg2rad
+    psi0 = (10*rand(1)-5)*deg2rad
+    v0 = 0*rand(1);
+    w0 = 5*rand(1)-2.5;
 else
-    alpha0 = 0;
-    phi0 = 0;
-    psi0 = 0;
-    v0 = 0;
+    alpha0 = 0*deg2rad;
+    phi0 = 0*deg2rad;
+    psi0 = 0*deg2rad;
+    v0 = 10;
     w0 = 0;
 end
 
@@ -81,29 +82,29 @@ t0 = 0;
 %% Simulation
 tstart = tic;
 
-% % ode45
-% tspan = [t0:0.0001:tend];
-% opts = odeset('Events',@ode_events);
-% [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
-% x(n,:,:) = x_tmp;
+% ode45
+tspan = [t0:0.0001:tend];
+opts = odeset('Events',@ode_events);
+[t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+x(n,:,:) = x_tmp;
 
 % % rk4
-% tspan = [t0:1e-8:tend];
+% tspan = [t0:1e-5:tend];
 % [t,x_tmp] = rk4(@eom,t0,tend,x0,length(tspan));
 % x(n,:,:) = x_tmp';
 
-% acado
-settings = ACADOintegratorsSettings;
+% % acado
+% settings = ACADOintegratorsSettings;
 % settings.Model = { @eom };        % matlab version
-settings.Model = 'eom_cpp';         % cpp version
-settings.Integrator = 'RK45';
-settings.Tolerance = 1;
-settings.MaxNumberOfSteps = 1000000000;
-settings.MinimumStepSize = 1e-25;
-settings.InitialStepSize = 1e-8;
-[ xend, output ] = ACADOintegrators( settings,x0',t0,tend )
-t = output.xTrajectory(:,1);
-x(n,:,:) = output.xTrajectory(:,2:end);
+% % settings.Model = 'eom_cpp';         % cpp version
+% settings.Integrator = 'BDF';
+% settings.Tolerance = 1e-2;
+% settings.MaxNumberOfSteps = 1000000000;
+% settings.MinimumStepSize = 1e-25;
+% settings.InitialStepSize = 1e-3;
+% [ xend, output ] = ACADOintegrators( settings,x0',t0,tend )
+% t = output.xTrajectory(:,1);
+% x(n,:,:) = output.xTrajectory(:,2:end);
 
 toc(tstart)
 end
@@ -113,7 +114,7 @@ if PLOT
     figure()
     hold on
 %     for n=1:N
-        subplot(1,2,1), plot3(x(:,:,7),x(:,:,8),x(:,:,9),'LineWidth',2)
+        subplot(1,2,1), plot3(x(:,:,7)',x(:,:,8)',x(:,:,9)','LineWidth',2)
         grid on
         xlabel('x')
         ylabel('y')
@@ -142,7 +143,7 @@ if PLOT
     subplot(2,3,3), plot(t,x(:,:,9),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
-    subplot(2,3,4), plot(t,x(:,:,10),'LineWidth',2), grid on
+    subplot(2,3,4), plot(t,x(:,:,10)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('phi (deg)')
     subplot(2,3,5), plot(t,x(:,:,11)*rad2deg,'LineWidth',2), grid on
@@ -163,7 +164,8 @@ if PLOT
     subplot(1,3,1), plot(t,Vt(:,:),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('velocity (m/s)')
-    subplot(1,3,2), plot(t,atan2(x(:,:,3),x(:,:,1))*rad2deg,'LineWidth',2)
+%     subplot(1,3,2), plot(t,atan2(x(:,:,3),x(:,:,1))*rad2deg,'LineWidth',2)
+    subplot(1,3,2), plot(t,x(:,:,14)*rad2deg,'LineWidth',2)
         grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')

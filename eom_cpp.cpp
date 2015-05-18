@@ -51,7 +51,7 @@ void eom_cpp( DifferentialEquation *f ){
     DifferentialState              phi;    // roll angle
     DifferentialState              theta;    // pitch angle
     DifferentialState              psi;    // yaw angle
-    DifferentialState              V;    // total velocity
+    DifferentialState              vel;    // total velocity
     DifferentialState              alpha;    // angle of attack
     DifferentialState              beta;    // angle of tilt
     
@@ -71,56 +71,23 @@ void eom_cpp( DifferentialEquation *f ){
     double Re_list[5] = {375, 750, 1500, 3000, 6000};
     IntermediateState Cx_data[5] = {-5.5, -2.6, -1.3, -0.7, -0.4};
 
-    IntermediateState   Cx;
-    IntermediateState   Cy;
-    IntermediateState   Cz;
-    IntermediateState   Cl;
-    IntermediateState   Cm;
-    IntermediateState   Cn;
-    IntermediateState   rho;
-    IntermediateState   mu;
-    IntermediateState   qbar;
-    IntermediateState   qbarS;
-    IntermediateState   Re;
-    IntermediateState   X;
-    IntermediateState   Y;
-    IntermediateState   Z;
-    IntermediateState   L;
-    IntermediateState   M;
-    IntermediateState   N;
-    IntermediateState   c_phi;
-    IntermediateState   s_phi;
-    IntermediateState   c_th;
-    IntermediateState   s_th;
-    IntermediateState   c_psi;
-    IntermediateState   s_psi;
-
-    IntermediateState  d_u;
-    IntermediateState  d_v;
-    IntermediateState  d_w;
-    IntermediateState  d_p;
-    IntermediateState  d_q;
-    IntermediateState  d_r;
-    IntermediateState  d_xi;
-    IntermediateState  d_yi;
-    IntermediateState  d_zi;
-    IntermediateState  d_phi;
-    IntermediateState  d_theta;
-    IntermediateState  d_psi;
-    IntermediateState  d_V;
-    IntermediateState  d_alpha;
-    IntermediateState  d_beta;
-    
-    IntermediateState Ca, Cn1, Cnr, Csf1, Clp, Clphi, Csm1, Csm2,
+    IntermediateState   Cx, Cy, Cz, Cl, Cm, Cn;
+    IntermediateState   rho, mu, qbar, qbarS, Re;
+    IntermediateState   X, Y, Z, L, M, N;
+    IntermediateState   c_phi, s_phi, c_th, s_th, c_psi, s_psi;
+    IntermediateState   c_a, s_a, s_2a, c_2p, s_2p;
+    IntermediateState   Ca, Cn1, Cnr, Csf1, Clp, Clphi, Csm1, Csm2,
             Cmq, Cm0, Cm1;
-    IntermediateState c_a, s_a, s_2a, c_2p, s_2p;
+
+    IntermediateState   d_u, d_v, d_w, d_p, d_q, d_r, d_xi, d_yi, d_zi, 
+            d_phi, d_theta, d_psi, d_vel, d_alpha, d_beta;
     
     // Get qbarS
-    rho = 1;
-    mu = 1;
-    qbar = 0.5*rho*V*V;
+    rho = 1.2;
+    mu = 1.8;
+    qbar = 0.5*rho*vel*vel;
     qbarS = qbar*S;
-    Re = rho*V*c/mu;
+    Re = rho*vel*c/mu;
     
     // Define trig functions
     c_phi = cos(phi);
@@ -137,18 +104,18 @@ void eom_cpp( DifferentialEquation *f ){
     s_2p = sin(2*phi);
     
     // Get force coefficients
-    //aerodata(alpha, phi, Re, p, q, r, l, V, Cx, Cy, Cz, Cl, Cm, Cn);
+    //aerodata(alpha, phi, Re, p, q, r, l, vel, Cx, Cy, Cz, Cl, Cm, Cn);
     Cx = -2*c_a;
     Cy = 1*s_a*c_2p;
-    Cz = 15*s_a + 1*s_a*s_2p + r*l/(2*V)*(-0.5);
-    //Cl = (1e-5)*cos(alpha) + (-1e6)*sin(alpha)*sin(2*phi) + p*l/(2*V)*(-5e-5);
-    Cm = 0.006*c_a + 0.01*s_a*c_2p + q*l/(2*V)*(-1)*s_a*s_a;
+    Cz = 15*s_a + 1*s_a*s_2p + r*l/(2*vel)*(-0.5);
+    //Cl = (1e-5)*cos(alpha) + (-2e4)*sin(alpha)*sin(2*phi) + p*l/(2*vel)*(-5e-5);
+    Cm = 0.006*c_a + 0.01*s_a*c_2p + q*l/(2*vel)*(-1)*s_a*s_a;
     Cn = 0.02*s_2a*s_2p + (-0.025)*s_a*c_2p;
     
     //Cx = 0.00;
     //Cy = 0.00;
     //Cz = 0.00;
-    Cl = 0.000;
+    Cl = -2e-1;
     //Cm = 0.00;
     //Cn = 0.00;
     
@@ -177,9 +144,9 @@ void eom_cpp( DifferentialEquation *f ){
     d_theta = q*c_phi - r*s_phi;
     d_psi = (q*s_phi + r*c_phi)/c_th;
 
-    d_V = (u*d_u + v*d_v + w*d_w)/V;
+    d_vel = (u*d_u + v*d_v + w*d_w)/vel;
     d_alpha = (u*d_w - w*d_u)/(u*u + w*w);
-    d_beta = (d_v*V - v*d_V)/(V*V*cos(beta));
+    d_beta = (d_v*vel - v*d_vel)/(vel*vel*cos(beta));
     
 	// Set derivatives
 	*f << dot(u) == d_u;
@@ -194,7 +161,7 @@ void eom_cpp( DifferentialEquation *f ){
 	*f << dot(phi) == d_phi;
 	*f << dot(theta) == d_theta;
 	*f << dot(psi) == d_psi;
-	*f << dot(V) == d_V;
+	*f << dot(vel) == d_vel;
 	*f << dot(alpha) == d_alpha;
 	*f << dot(beta) == d_beta;
 

@@ -1,8 +1,7 @@
 %% F16 properties during subsonic flight
 % Based on equations and data from [3]
 function [C_A,C_SF,C_N,C_L,C_M,C_SM] = aerodata(alpha,phi,rho,mu,V,p,q,r)
-global c l
-
+global c l deg2rad
 %%
 % Values of alpha, beta, and delta_h for which the data tables are
 % defined.
@@ -11,15 +10,15 @@ Re_list_short = [375 750 1500 3000];
 
 Re = rho*V*c/mu;
 Re_short = Re;
-% if Re < Re_list(1)
-%     Re = Re_list(1);
-%     Re_short = Re_list(1);
-% elseif Re > Re_list(end)
-%     Re = Re_list(end);
-% end
-% if Re_short > Re_list_short(end)
-%     Re_short = Re_list_short(end);
-% end
+if Re < Re_list(1)
+    Re = Re_list(1);
+    Re_short = Re_list(1);
+elseif Re > Re_list(end)
+    Re = Re_list(end);
+end
+if Re_short > Re_list_short(end)
+    Re_short = Re_list_short(end);
+end
 if V == 0
     V = 0.001;
 end
@@ -32,7 +31,7 @@ Cn = interp1(Re_list,get_Cn_data(),Re,'linear','extrap');
 Cn1 = interp1(Re_list,get_Cn1_data(),Re,'linear','extrap');
 Cnr = interp1(Re_list,get_Cnr_data(),Re,'linear','extrap');
 Csf1 = interp1(Re_list,get_Csf1_data(),Re,'linear','extrap');
-Cl = interp1(Re_list,get_Cl_data(),Re,'linear','extrap');
+% Cl = interp1(Re_list,get_Cl_data(),Re,'linear','extrap');
 Clph1 = interp1(Re_list,get_Clphi_data(),Re,'linear','extrap');
 Clp = interp1(Re_list,get_Clp_data(),Re,'linear','extrap');
 Cm = interp1(Re_list,get_Cm_data(),Re,'linear','extrap');
@@ -48,21 +47,24 @@ Sbar = log(16/Re) - 0.5772;
 
 % axial-force coefficient (x)
 C_A = Ca*cos(alpha);
-% side-force coefficient(y)
-% C_SF = (16*pi/Re)*1/(4*Sbar^2)*sin(alpha)*sin(2*phi);
-C_SF = Csf1*sin(alpha)*cos(2*phi);
 % normal-force coefficient(-z)
 % C_N = (16*pi/Re)*(2*Sbar-1)/(4*Sbar^2)*sin(alpha) + ...
 %     (16*pi/Re)*1/(4*Sbar^2)*sin(alpha)*cos(2*phi);
-C_N = Cn*sin(alpha) + Cn1*sin(alpha)*sin(2*phi) + r*l/(2*V)*Cnr;
+C_N = Cn*sin(alpha) + Cn1*sin(alpha)*sin(2*phi);
+% side-force coefficient(y)
+% if phi<45*deg2rad
+%     C_SF = (C_N*(18*pi/Re)*1/(4*Sbar^2)*sin(2*phi))/((16*pi/Re)*(2*Sbar-1)/(4*Sbar^2)+(16*pi/Re)*1/(4*Sbar^2)*cos(2*phi));
+% else
+%     C_SF = 0.25;
+% end
+C_SF = Csf1*sin(alpha)*cos(2*phi);
 % Rolling-moment coefficient
-% Clt = 4*pi/Re * d/l;
-C_L = Cl*cos(alpha) + Clph1*sin(alpha)*sin(2*phi) + p*l/(2*V)*Clp;
+% C_L = Cl*cos(alpha) + Clph1*sin(alpha)*sin(2*phi) + p*l/(2*V)*Clp;
+C_L = Clph1*sin(alpha)*sin(2*phi) + p*l/(2*V)*Clp;
 % Pitching-moment coefficient
-% Cmt = -Cn*(sin(alpha))^2/6;
 C_M = Cm*cos(alpha) + Cm1*sin(alpha)*cos(2*phi) + q*l/(2*V)*Cmq*sin(alpha)^2;
 % Yawing-moment coefficient
-C_SM = Csm1*sin(2*alpha)*sin(2*phi) + Csm2*sin(alpha)*cos(2*phi);
+C_SM = Csm1*sin(2*alpha)*sin(2*phi) + Csm2*sin(alpha)*cos(2*phi) + r*l/(2*V)*Cnr;
 
 if isnan(C_A)||isnan(C_N)||isnan(C_SF)||isnan(C_L)||isnan(C_M)||isnan(C_SM)
     keyboard
@@ -111,7 +113,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 function Cl_data = get_Cl_data()
 % data for alpha=0, varies in Re
-Cl_data = [0.3 0.7 1.4 2.7 5.4]*10^(-5);
+Cl_data = [0.3 0.7 1.4 2.7 5.4]*10^(5);
 end
 
 function Clp_data = get_Clp_data()
@@ -121,7 +123,7 @@ end
 
 function Clphi_data = get_Clphi_data()
 % data for alpha=pi/2, varies in Re
-Clphi_data = [-1.7 -3.4 -6.8 -13 -27]*10^5;
+Clphi_data = [-1.7 -3.4 -6.8 -13 -27]*10^(-5);
 end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%
