@@ -19,3 +19,6 @@ H_phi = [1 0 0; 0 cos_phi -sin_phi; 0 sin_phi cos_phi];
 %%
 % Combine to form rotation matrix.
 H = H_psi * H_theta * H_phi;
+% H = inv([cos_psi*cos_theta sin_psi*cos_theta -sin_theta; ...
+%     -sin_psi cos_theta 0; ...
+%     cos_psi*sin_theta sin_psi*sin_theta cos_theta]);

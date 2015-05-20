@@ -19,7 +19,7 @@ function main()
 
 % set(findall(0,'type','figure'), 'HandleVisibility', 'off');
 close all;
-clear all;
+% clear all;
 clc;
 
 global rad2deg deg2rad
@@ -29,10 +29,10 @@ PLOT = 1;
 RANDOM_IC = 0;
 rad2deg = 180/pi;
 deg2rad = pi/180;
-vel0 = 0.1;
+vel0 = 10;
 alt0 = 1000;
 N = 1;
-tend = 1;
+tend = 0.4;
 
 seed = 123;
 rng(seed);
@@ -48,12 +48,12 @@ else
     alpha0 = 0*deg2rad;
     phi0 = 0*deg2rad;
     psi0 = 0*deg2rad;
-    v0 = 0.2;
+    v0 = 5;
     w0 = 0;
 end
 
 % Set rotation rates to optimize to (rad/s)
-p = 0;  q = 0;  r = 0;
+p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
 
 %% State initial conditions
 x0(1) = vel0;
@@ -72,19 +72,14 @@ x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
 x0(14) = x0(11);                            %alpha
 x0(15) = x0(2)/x0(13);                      %tilt angle
 
-% x = x0;
-% 
-% x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
-%     x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
-
 t0 = 0;
 
 %% Simulation
 tstart = tic;
 
 % ode45
-tspan = [t0:0.0001:tend];
-opts = odeset('Events',@ode_events);
+tspan = [t0:0.00001:tend];
+opts = odeset('Events',@ode_events,'InitialStep',1e-3,'RelTol',1e-8,'AbsTol',1e-10);
 [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
 x(n,:,:) = x_tmp;
 
