@@ -26,13 +26,13 @@ global rad2deg deg2rad
 
 ANIMATE = 0;
 PLOT = 1;
-RANDOM_IC = 0;
+RANDOM_IC = 1;
 rad2deg = 180/pi;
 deg2rad = pi/180;
 vel0 = 10;
 alt0 = 1000;
 N = 1;
-tend = 0.4;
+tend = 0.3;
 
 seed = 123;
 rng(seed);
@@ -42,13 +42,13 @@ if RANDOM_IC
     alpha0 = (25*rand(1)-12.5)*deg2rad
     phi0 = (2*rand(1)-1)*deg2rad
     psi0 = (10*rand(1)-5)*deg2rad
-    v0 = 0*rand(1);
+    v0 = 5*rand(1)-2.5;
     w0 = 5*rand(1)-2.5;
 else
     alpha0 = 0*deg2rad;
     phi0 = 0*deg2rad;
     psi0 = 0*deg2rad;
-    v0 = 5;
+    v0 = 1e-5;
     w0 = 0;
 end
 
@@ -78,13 +78,18 @@ t0 = 0;
 tstart = tic;
 
 % ode45
-tspan = [t0:0.00001:tend];
+tspan = [t0:0.001:tend];
 opts = odeset('Events',@ode_events,'InitialStep',1e-3,'RelTol',1e-8,'AbsTol',1e-10);
-[t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+[t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
 x(n,:,:) = x_tmp;
 
+% % odehybrid
+% tspan = [t0,tend];
+% [t,x_tmp] = rkadapt(@eom,tspan,x0);
+% x(n,:,:) = x_tmp;
+
 % % rk4
-% tspan = [t0:1e-5:tend];
+% tspan = [t0:1e-4:tend];
 % [t,x_tmp] = rk4(@eom,t0,tend,x0,length(tspan));
 % x(n,:,:) = x_tmp';
 
