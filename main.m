@@ -32,7 +32,7 @@ deg2rad = pi/180;
 vel0 = 10;
 alt0 = 1000;
 N = 1;
-tend = 0.3;
+tend = 1;
 
 seed = 123;
 rng(seed);
@@ -68,9 +68,9 @@ x0(9) = alt0;
 x0(10) = phi0;
 x0(11) = alpha0;
 x0(12) = psi0;
-x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
-x0(14) = x0(11);                            %alpha
-x0(15) = x0(2)/x0(13);                      %tilt angle
+% x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
+% x0(14) = x0(11);                            %alpha
+% x0(15) = x0(2)/x0(13);                      %tilt angle
 
 t0 = 0;
 
@@ -79,8 +79,8 @@ tstart = tic;
 
 % ode45
 tspan = [t0:0.001:tend];
-opts = odeset('Events',@ode_events,'InitialStep',1e-3,'RelTol',1e-8,'AbsTol',1e-10);
-[t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
+opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-8,'AbsTol',1e-10);
+[t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
 x(n,:,:) = x_tmp;
 
 % % odehybrid
@@ -165,11 +165,14 @@ if PLOT
         xlabel('time (s)')
         ylabel('velocity (m/s)')
 %     subplot(1,3,2), plot(t,atan2(x(:,:,3),x(:,:,1))*rad2deg,'LineWidth',2)
-    subplot(1,3,2), plot(t,x(:,:,14)*rad2deg,'LineWidth',2)
+%     subplot(1,3,2), plot(t,x(:,:,14)*rad2deg,'LineWidth',2)
+    subplot(1,3,2), plot(t,atan2(sqrt(x(:,:,2).^2+x(:,:,3).^2),...
+        x(:,:,1))*rad2deg,'LineWidth',2), grid on
         grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
-    subplot(1,3,3), plot(t,x(:,:,15)*rad2deg,'LineWidth',2), grid on
+%     subplot(1,3,3), plot(t,x(:,:,15)*rad2deg,'LineWidth',2), grid on
+    subplot(1,3,3), plot(t,atan2(x(:,:,1).*x(:,:,3),x(:,:,2).*Vt)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('tilt angle (deg)')
 %     end

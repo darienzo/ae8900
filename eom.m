@@ -58,11 +58,11 @@ S = c*l;            % reference area, m^2
 
 u = x(1);   v = x(2);   w = x(3);
 p = x(4);   q = x(5);   r = x(6);
-V = x(13);
-alpha = x(14);
-tilt = x(15);
+V = sqrt(u^2 + v^2 + w^2);
+alpha = atan2(sqrt(v^2+w^2),u);
+% tilt = atan2(u*w,v*V);
+tilt = atan2(v,V);
 xi = atan2(w,v);
-% alpha = atan2(x(3),x(1));
 if isnan(tilt)
     tilt = 0;
 end
@@ -78,7 +78,7 @@ Cy = Csf*sin(xi) - Cn*cos(xi);
 Cz = -Cn*sin(xi) - Csf*cos(xi);
 Cl = Cma;
 Cm = Cmn*sin(xi) - Cmsf*cos(xi);
-Cn = -Cmn*cos(xi) - Cmsf*sin(xi);
+Cn = -Cmn*cos(xi) + Cmsf*sin(xi);
 
 X = Cx*qbarS;
 Y = Cy*qbarS;
@@ -117,20 +117,6 @@ phi_d = x(4) + (x(5)*sin(x(10)) + x(6)*cos(x(10)))*tan(x(11));
 theta_d = x(5)*cos(x(10)) - x(6)*sin(x(10));
 psi_d = (x(5)*sin(x(10)) + x(6)*cos(x(10)))/cos(x(11));
 
-V_d = (x(1)*u_d + x(2)*v_d + x(3)*w_d)/x(13);
-alpha_d = (x(1)*w_d - x(3)*u_d)/(x(1)*x(1) + x(3)*x(3));
-tilt_d = (v_d*x(13) - x(2)*V_d)/(x(13)*x(13)*cos(x(15)));
-% alpha_d = ((2*v*v_d + 2*w*w_d)/(2*u*sqrt(v^2+w^2))-(u_d*sqrt(v^2+w^2))/u^2)/((v^2+w^2)/u^2+1);
-
-% if t>7.059
-%     keyboard;
-% end
-
 %%
 % Build state derivative vector
-x_dot = [u_d; v_d; w_d; p_d; q_d; r_d; x_d; y_d; z_d; phi_d; theta_d; psi_d;
-    V_d; alpha_d; tilt_d];
-
-if isnan(x_dot(13))
-    keyboard;
-end
+x_dot = [u_d; v_d; w_d; p_d; q_d; r_d; x_d; y_d; z_d; phi_d; theta_d; psi_d];
