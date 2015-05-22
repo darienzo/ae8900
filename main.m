@@ -31,12 +31,13 @@ rad2deg = 180/pi;
 deg2rad = pi/180;
 vel0 = 10;
 alt0 = 1000;
-N = 1;
-tend = 1;
+N = 5;
+tend = 10;
 
 seed = 123;
 rng(seed);
 
+tot_start = tic;
 for n=1:N
 if RANDOM_IC
     alpha0 = (25*rand(1)-12.5)*deg2rad
@@ -108,6 +109,7 @@ x(n,:,:) = x_tmp;
 
 toc(tstart)
 end
+toc(tot_start)
 
 %% Plot
 if PLOT
@@ -172,7 +174,8 @@ if PLOT
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
 %     subplot(1,3,3), plot(t,x(:,:,15)*rad2deg,'LineWidth',2), grid on
-    subplot(1,3,3), plot(t,atan2(x(:,:,1).*x(:,:,3),x(:,:,2).*Vt)*rad2deg,'LineWidth',2), grid on
+%     subplot(1,3,3), plot(t,atan2(x(:,:,1).*x(:,:,3),x(:,:,2).*Vt)*rad2deg,'LineWidth',2), grid on
+    subplot(1,3,3), plot(t,atan2(x(:,:,2),Vt)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('tilt angle (deg)')
 %     end

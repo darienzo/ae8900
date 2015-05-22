@@ -50,14 +50,12 @@ S = c*l;            % reference area, m^2
 %%
 % Get atmospheric data
 [rho,pres,temp,a,mu] = atmos(x(9));
+u_a = 0;       v_a = 0;        w_a = 0;
 
 %%
 % Find forces acting on aircraft
-% Va = [x(1);x(2);x(3)] + wind;
-% V = sqrt(Va(1).^2+Va(2).^2+Va(3).^2);
-
-u = x(1);   v = x(2);   w = x(3);
-p = x(4);   q = x(5);   r = x(6);
+u = x(1)+u_a;   v = x(2)+v_a;   w = x(3)+w_a;
+p = x(4);       q = x(5);       r = x(6);
 V = sqrt(u^2 + v^2 + w^2);
 alpha = atan2(sqrt(v^2+w^2),u);
 % tilt = atan2(u*w,v*V);
@@ -68,7 +66,6 @@ if isnan(tilt)
 end
 qbar = 0.5*rho*V^2;
 qbarS = qbar*S;
-Re = rho*V*c/mu;
 
 [Ca,Csf,Cn,Cma,Cmn,Cmsf] = aerodata(alpha,tilt,rho,mu,V, ...
     x(4),x(5),x(6));
@@ -78,7 +75,7 @@ Cy = Csf*sin(xi) - Cn*cos(xi);
 Cz = -Cn*sin(xi) - Csf*cos(xi);
 Cl = Cma;
 Cm = Cmn*sin(xi) - Cmsf*cos(xi);
-Cn = -Cmn*cos(xi) + Cmsf*sin(xi);
+Cn = Cmn*cos(xi) + Cmsf*sin(xi);
 
 X = Cx*qbarS;
 Y = Cy*qbarS;

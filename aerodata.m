@@ -40,16 +40,6 @@ Cm1 = interp1(Re_list_short,get_Cm1_data(),Re_short,'linear','extrap');
 Cmq = interp1(Re_list,get_Cmq_data(),Re,'linear','extrap');
 Csm1 = interp1(Re_list,get_Csm1_data(),Re,'linear','extrap');
 Csm2 = interp1(Re_list,get_Csm2_data(),Re,'linear','extrap');
-k0 = interp1(Re_list,get_k0_data(),Re);
-k1 = interp1(Re_list,get_k1_data(),Re);
-k2 = interp1(Re_list,get_k2_data(),Re);
-K0 = interp1(Re_list,get_K0_data(),Re);
-K1 = interp1(Re_list,get_K1_data(),Re);
-K3 = interp1(Re_list,get_K3_data(),Re);
-K4 = interp1(Re_list,get_K4_data(),Re);
-K7 = interp1(Re_list,get_K7_data(),Re);
-K8 = interp1(Re_list,get_K8_data(),Re);
-K2 = 0;
 
 %%
 % Calculate the force and moment coefficients
@@ -100,7 +90,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 function Ca_data = get_Ca_data()
 % data for alpha=0, varies in Re
-Ca_data = -1*[5.5 2.6 1.3 0.7 0.4];
+Ca_data = [-5.5 -2.6 -1.3 -0.7 -0.4];
 end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -181,43 +171,4 @@ end
 function Cm1_data = get_Cm1_data()
 % data for alpha=pi/4, varies in Re
 Cm1_data = [0.005 0.01 0.02 0.04];
-end
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% k-coefficient data tables %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function k0_data = get_k0_data()
-k0_data = [5.5 2.6 1.3 0.7 0.4];
-end
-
-function k1_data = get_k1_data()
-k1_data = [7.9 4.4 3.0 2.2 1.7];
-end
-
-function k2_data = get_k2_data()
-k2_data = [1.8 1.2 1.0 0.8 0.8];
-end
-
-function K0_data = get_K0_data()
-K0_data = [0.0013 0.0025 0.0050 0.0100 0.0200];
-end
-
-function K1_data = get_K1_data()
-K1_data = [0.005 0.01 0.02 0.04 0.08];
-end
-
-function K3_data = get_K3_data()
-K3_data = [-1.7 -3.4 -6.7 -13.5 -27.0]*10^(-5);
-end
-
-function K4_data = get_K4_data()
-K4_data = [-0.144 -0.102 -0.092 -0.078 -0.071];
-end
-
-function K7_data = get_K7_data()
-K7_data = [-0.039 -0.026 -0.022 -0.017 -0.017];
-end
-
-function K8_data = get_K8_data()
-K8_data = [0.3 0.7 1.4 2.7 5.4]*10^(-5);
 end
