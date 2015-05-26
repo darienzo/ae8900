@@ -22,17 +22,20 @@ close all;
 % clear all;
 clc;
 
-global rad2deg deg2rad
+global rad2deg deg2rad data
 
 ANIMATE = 0;
 PLOT = 1;
 RANDOM_IC = 1;
+addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow';
+vel0 = 30;
+alt0 = 1000;
+N = 10;
+tend = 20;
+
+% data = flowfield(addr);
 rad2deg = 180/pi;
 deg2rad = pi/180;
-vel0 = 10;
-alt0 = 1000;
-N = 5;
-tend = 10;
 
 seed = 123;
 rng(seed);
@@ -43,13 +46,14 @@ if RANDOM_IC
     alpha0 = (25*rand(1)-12.5)*deg2rad
     phi0 = (2*rand(1)-1)*deg2rad
     psi0 = (10*rand(1)-5)*deg2rad
+    u0 = 5*rand(1)-2.5+vel0;
     v0 = 5*rand(1)-2.5;
-    w0 = 5*rand(1)-2.5;
+    w0 = 15*rand(1)-7.5;
 else
     alpha0 = 0*deg2rad;
     phi0 = 0*deg2rad;
     psi0 = 0*deg2rad;
-    v0 = 1e-5;
+    v0 = 0;
     w0 = 0;
 end
 
@@ -57,7 +61,7 @@ end
 p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
 
 %% State initial conditions
-x0(1) = vel0;
+x0(1) = u0;
 x0(2) = v0;
 x0(3) = w0;
 x0(4) = p;
@@ -139,21 +143,27 @@ if PLOT
     subplot(2,3,1), plot(t,x(:,:,7),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('x_i_n_e_r_t_i_a_l (north - m)')
+        xlim([0 tend])
     subplot(2,3,2), plot(t,x(:,:,8),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('y_i_n_e_r_t_i_a_l (east - m)')
+        xlim([0 tend])
     subplot(2,3,3), plot(t,x(:,:,9),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
+        xlim([0 tend])
     subplot(2,3,4), plot(t,x(:,:,10)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('phi (deg)')
+        xlim([0 tend])
     subplot(2,3,5), plot(t,x(:,:,11)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('theta (deg)')
+        xlim([0 tend])
     subplot(2,3,6), plot(t,x(:,:,12)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('psi (deg)')
+        xlim([0 tend])
     %    end
     hold off
 
@@ -166,6 +176,7 @@ if PLOT
     subplot(1,3,1), plot(t,Vt(:,:),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('velocity (m/s)')
+        xlim([0 tend])
 %     subplot(1,3,2), plot(t,atan2(x(:,:,3),x(:,:,1))*rad2deg,'LineWidth',2)
 %     subplot(1,3,2), plot(t,x(:,:,14)*rad2deg,'LineWidth',2)
     subplot(1,3,2), plot(t,atan2(sqrt(x(:,:,2).^2+x(:,:,3).^2),...
@@ -173,11 +184,14 @@ if PLOT
         grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
+        xlim([0 tend])
 %     subplot(1,3,3), plot(t,x(:,:,15)*rad2deg,'LineWidth',2), grid on
 %     subplot(1,3,3), plot(t,atan2(x(:,:,1).*x(:,:,3),x(:,:,2).*Vt)*rad2deg,'LineWidth',2), grid on
-    subplot(1,3,3), plot(t,atan2(x(:,:,2),Vt)*rad2deg,'LineWidth',2), grid on
+%     subplot(1,3,3), plot(t,atan2(x(:,:,2),Vt)*rad2deg,'LineWidth',2), grid on
+    subplot(1,3,3), plot(t,atan2(x(:,:,3),x(:,:,2))*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('tilt angle (deg)')
+        xlim([0 tend])
 %     end
     hold off
         
@@ -187,21 +201,27 @@ if PLOT
     subplot(2,3,1), plot(t,x(:,:,1),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('u (m/s)')
+        xlim([0 tend])
     subplot(2,3,2), plot(t,x(:,:,2),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('v (m/s)')
+        xlim([0 tend])
     subplot(2,3,3), plot(t,x(:,:,3),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('w (m/s)')
+        xlim([0 tend])
     subplot(2,3,4), plot(t,x(:,:,4)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('roll rate (deg/s)')
+        xlim([0 tend])
     subplot(2,3,5), plot(t,x(:,:,5)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('pitch rate (deg/s)')
+        xlim([0 tend])
     subplot(2,3,6), plot(t,x(:,:,6)*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('yaw rate (deg/s)')
+        xlim([0 tend])
 %     end
     hold off
         

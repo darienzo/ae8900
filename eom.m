@@ -1,7 +1,7 @@
 %% Aircraft equations of motion
 % Determine derivative of state variables based on aircraft flight
 % dynamics
-function x_dot = eom(t,x,xx,yy,zz)
+function x_dot = eom(t,x)
 %%
 % Based on Robert Stengel's [1] Flight Dynamics slides:
 % http://www.princeton.edu/~stengel/MAE331Lecture10.pdf
@@ -21,9 +21,6 @@ function x_dot = eom(t,x,xx,yy,zz)
 %       x(10) = phi (roll)
 %       x(11) = theta (pitch)
 %       x(12) = psi (yaw)
-%       x(13) = V (total velocity)
-%       x(14) = alpha (angle of attack)
-%       x(15) = beta (angle of tilt)
 %
 % Output:
 %  Time derivative of state vector x
@@ -50,7 +47,8 @@ S = c*l;            % reference area, m^2
 %%
 % Get atmospheric data
 [rho,pres,temp,a,mu] = atmos(x(9));
-u_a = 0;       v_a = 0;        w_a = 0;
+% [u_a,v_a,w_a] = get_local_vel();
+u_a = 0;    v_a = 0;    w_a = 0;
 
 %%
 % Find forces acting on aircraft
@@ -59,7 +57,8 @@ p = x(4);       q = x(5);       r = x(6);
 V = sqrt(u^2 + v^2 + w^2);
 alpha = atan2(sqrt(v^2+w^2),u);
 % tilt = atan2(u*w,v*V);
-tilt = atan2(v,V);
+% tilt = atan2(v,V);
+tilt = atan2(v,u);
 xi = atan2(w,v);
 if isnan(tilt)
     tilt = 0;
@@ -88,9 +87,12 @@ N =	Cn*qbarS*l;
 % Determine the time derivatives of the state variables
 % Based on equations 3.6-19 to 3.6-39 from Stengel
 
+% u_d = X/m - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
+% v_d = Y/m + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
+% w_d = Z/m + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
 u_d = X/m - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
-v_d = Y/m + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
-w_d = Z/m + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
+v_d = Y/m - x(6)*x(1) + x(4)*x(3);
+w_d = Z/m + g*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
 % u_d = X/m - g*sin(x(11));
 % v_d = Y/m;
 % w_d = Z/m + g*cos(x(11));

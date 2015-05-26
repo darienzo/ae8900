@@ -1,0 +1,49 @@
+%% Read in the velocity flowfield
+% Using the output from OpenFoam read in the x,y,z velocity components for
+% read in the computed flowfield
+function data = flowfield(addr)
+filelist = dir(addr);
+rawdata = struct('x',[],'y',[],'z',[],'ux',[],'uy',[],'uz',[]);
+data = struct('xyz',[],'ux',[],'uy',[],'uz',[]);
+
+for i=1:length(filelist)
+    if ~filelist(i).isdir && ~isempty(regexp(filelist(i).name,'.raw'))
+%         try
+            fid = fopen(filelist(i).name);
+            disp(strcat('Reading in',32,filelist(i).name));
+            line = fgetl(fid);
+            while ischar(line)
+                lineparts = regexp(line,'\s+','split');
+                
+                % skip comments
+                if strcmp(lineparts(1),'#')
+                    line = fgetl(fid);
+                    continue
+                end
+                
+                rawdata.x(end+1) = str2double(lineparts(1));
+                rawdata.y(end+1) = str2double(lineparts(2));
+                rawdata.z(end+1) = str2double(lineparts(3));
+                rawdata.ux(end+1) = str2double(lineparts(4));
+                rawdata.uy(end+1) = str2double(lineparts(5));
+                rawdata.uz(end+1) = str2double(lineparts(6));
+                line = fgetl(fid);
+            end
+            fclose(fid);
+%         catch
+%             error('Could not read file.  Must be .raw output from OpenFoam.');
+%         end
+    end
+end
+
+disp('Reformatting data');
+data.xyz = meshgrid(unique(rawdata.x),unique(rawdata.y),unique(rawdata.z));
+dims = size(data.xyz);
+for i=1:dims(1)
+    for j=1:dims(2)
+        for k=1:dims(3)
+            ind = find(data.x==data.xyz(i,1,1))
+            data.ux(i,j,k) = rawdata.ux();
+        end
+    end
+end
