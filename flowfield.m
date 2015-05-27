@@ -2,6 +2,10 @@
 % Using the output from OpenFoam read in the x,y,z velocity components for
 % read in the computed flowfield
 function data = flowfield(addr)
+here = pwd;
+tol = 0.001;
+
+cd(addr);
 filelist = dir(addr);
 rawdata = struct('x',[],'y',[],'z',[],'ux',[],'uy',[],'uz',[]);
 data = struct('xyz',[],'ux',[],'uy',[],'uz',[]);
@@ -37,13 +41,17 @@ for i=1:length(filelist)
 end
 
 disp('Reformatting data');
-data.xyz = meshgrid(unique(rawdata.x),unique(rawdata.y),unique(rawdata.z));
-dims = size(data.xyz);
+[data.x,data.y,data.z] = meshgrid(unique(rawdata.x),unique(rawdata.y),unique(rawdata.z));
+dims = size(data.x);
 for i=1:dims(1)
     for j=1:dims(2)
         for k=1:dims(3)
-            ind = find(data.x==data.xyz(i,1,1))
+            indx = find(abs(rawdata.x-data.x(1,i,1))<tol);
+            indy = find(abs(rawdata.y-data.y(j,1,1))<tol);
+            indz = find(abs(rawdata.z-data.z(1,1,k))<tol);
+            ind = intersect(intersect(indx,indy),indz);
             data.ux(i,j,k) = rawdata.ux();
         end
     end
 end
+cd(here);

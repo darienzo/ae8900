@@ -29,11 +29,11 @@ PLOT = 1;
 RANDOM_IC = 1;
 addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow';
 vel0 = 30;
-alt0 = 1000;
-N = 10;
+alt0 = 30;
+N = 1;
 tend = 20;
 
-% data = flowfield(addr);
+data = flowfield(addr);
 rad2deg = 180/pi;
 deg2rad = pi/180;
 
@@ -188,7 +188,7 @@ if PLOT
 %     subplot(1,3,3), plot(t,x(:,:,15)*rad2deg,'LineWidth',2), grid on
 %     subplot(1,3,3), plot(t,atan2(x(:,:,1).*x(:,:,3),x(:,:,2).*Vt)*rad2deg,'LineWidth',2), grid on
 %     subplot(1,3,3), plot(t,atan2(x(:,:,2),Vt)*rad2deg,'LineWidth',2), grid on
-    subplot(1,3,3), plot(t,atan2(x(:,:,3),x(:,:,2))*rad2deg,'LineWidth',2), grid on
+    subplot(1,3,3), plot(t,atan2(x(:,:,2),x(:,:,1))*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('tilt angle (deg)')
         xlim([0 tend])
