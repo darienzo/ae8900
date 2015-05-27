@@ -29,7 +29,7 @@ PLOT = 1;
 RANDOM_IC = 1;
 addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow';
 vel0 = 30;
-alt0 = 30;
+alt0 = 1000;
 N = 1;
 tend = 20;
 

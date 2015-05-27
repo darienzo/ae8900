@@ -47,8 +47,8 @@ S = c*l;            % reference area, m^2
 %%
 % Get atmospheric data
 [rho,pres,temp,a,mu] = atmos(x(9));
-% [u_a,v_a,w_a] = get_local_vel();
-u_a = 0;    v_a = 0;    w_a = 0;
+[u_a,v_a,w_a] = get_local_vel(x(7),x(8),x(9));
+% u_a = 0;    v_a = 0;    w_a = 0;
 
 %%
 % Find forces acting on aircraft

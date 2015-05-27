@@ -1,4 +1,0 @@
-function [u,v,w] = get_local_vel(x,y,z)
-global data
-
-u = interp3(data.x,data.y,data.z,)
