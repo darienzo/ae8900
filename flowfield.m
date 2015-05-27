@@ -1,7 +1,11 @@
 %% Read in the velocity flowfield
 % Using the output from OpenFoam read in the x,y,z velocity components for
 % read in the computed flowfield
-function data = flowfield(addr)
+function data = flowfield(addr,alt0,scale)
+if nargin<3
+    scale = 1;
+end
+
 here = pwd;
 tol = 0.001;
 
@@ -42,7 +46,10 @@ for i=1:length(filelist)
 end
 
 disp('Reformatting data');
-[data.x,data.y,data.z] = meshgrid(unique(rawdata.x),unique(rawdata.y),unique(rawdata.z));
+xs = unique(rawdata.x);
+ys = unique(rawdata.y);
+zs = unique(rawdata.z);
+[data.x,data.y,data.z] = meshgrid(xs,ys,zs);
 dims = size(data.x);
 for i=1:dims(1)
     for j=1:dims(2)
@@ -52,7 +59,15 @@ for i=1:dims(1)
             indz = find(abs(rawdata.z-data.z(1,1,k))<tol);
             ind = intersect(intersect(indx,indy),indz);
             data.ux(i,j,k) = rawdata.ux(ind);
+            data.uy(i,j,k) = rawdata.uy(ind);
+            data.uz(i,j,k) = rawdata.uz(ind);
         end
     end
 end
+xc = (max(unique(rawdata.x)) - min(unique(rawdata.x)))/2;
+yc = (max(unique(rawdata.y)) - min(unique(rawdata.y)))/2;
+zc = (max(unique(rawdata.z)) - min(unique(rawdata.z)))/2;
+data.x = (data.x - xc)*scale;
+data.y = (data.y - yc)*scale;
+data.z = (data.z - zc)*scale + alt0;
 cd(here);

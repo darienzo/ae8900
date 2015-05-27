@@ -30,10 +30,10 @@ RANDOM_IC = 1;
 addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow';
 vel0 = 30;
 alt0 = 1000;
-N = 1;
-tend = 20;
+N = 10;
+tend = 3;
 
-data = flowfield(addr);
+data = flowfield(addr,alt0,30);
 rad2deg = 180/pi;
 deg2rad = pi/180;
 
