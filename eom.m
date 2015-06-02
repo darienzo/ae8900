@@ -30,7 +30,8 @@ function x_dot = eom(t,x)
 %  dcm.m
 t
 
-global g m Ixx Iyy Izz Ixy Ixz Iyz c l S use_flowfield
+global g m Ixx Iyy Izz Ixy Ixz Iyz c l S use_flowfield ...
+    Re_data t_data force_data
 
 g = 9.8;            % gravitational acceleration, m/s^2
 m = 2.4494e-7;      % mass, kg (5.40e-7 lb)
@@ -73,8 +74,11 @@ if isnan(tilt)
 end
 qbar = 0.5*rho*V^2;
 qbarS = qbar*S;
+Re = rho*V*c/mu;
+Re_data(end+1) = Re;
+t_data(end+1) = t;
 
-[Ca,Csf,Cn,Cma,Cmn,Cmsf] = aerodata(alpha,tilt,rho,mu,V, ...
+[Ca,Csf,Cn,Cma,Cmn,Cmsf] = aerodata(alpha,tilt,rho,Re,V, ...
     x(4),x(5),x(6));
 
 Cx = Ca;
@@ -90,6 +94,7 @@ Z = Cz*qbarS;
 L =	Cl*qbarS*l;
 M =	Cm*qbarS*c;
 N =	Cn*qbarS*l;
+force_data(end+1,:) = [X,Y,Z,L,M,N];
 
 %%
 % Determine the time derivatives of the state variables

@@ -1,14 +1,13 @@
 %% F16 properties during subsonic flight
 % Based on equations and data from [3]
-function [C_A,C_SF,C_N,C_L,C_M,C_SM] = aerodata(alpha,phi,rho,mu,V,p,q,r)
-global c l deg2rad
+function [C_A,C_SF,C_N,C_L,C_M,C_SM] = aerodata(alpha,phi,rho,Re,V,p,q,r)
+global l
 %%
 % Values of alpha, beta, and delta_h for which the data tables are
 % defined.
 Re_list = [375 750 1500 3000 6000];
 Re_list_short = [375 750 1500 3000];
 
-Re = rho*V*c/mu;
 Re_short = Re;
 if Re < Re_list(1)
     Re = Re_list(1);

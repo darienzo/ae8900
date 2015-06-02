@@ -22,18 +22,17 @@ close all;
 % clear all;
 clc;
 
-global rad2deg deg2rad data use_flowfield
+global rad2deg deg2rad data use_flowfield Re_data t_data force_data
 
 ANIMATE = 0;
 PLOT = 1;
-RANDOM_IC = 1;
+RANDOM_IC = 0;
 addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow_2-0.5-0';
 vel0 = 30;
 alt0 = 40;
-use_flowfield = 1;
-N = 5;
-tend = 10;
-
+use_flowfield = 0;
+N = 1;
+tend = 1;
 if use_flowfield
     data = flowfield(addr,alt0,30);
 else
@@ -59,6 +58,7 @@ for n=1:N
         alpha0 = 0*deg2rad;
         phi0 = 0*deg2rad;
         psi0 = 0*deg2rad;
+        u0 = vel0;
         v0 = 0;
         w0 = 0;
     end
