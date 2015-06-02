@@ -30,7 +30,7 @@ function x_dot = eom(t,x)
 %  dcm.m
 t
 
-global g m Ixx Iyy Izz Ixy Ixz Iyz c l S
+global g m Ixx Iyy Izz Ixy Ixz Iyz c l S use_flowfield
 
 g = 9.8;            % gravitational acceleration, m/s^2
 m = 2.4494e-7;      % mass, kg (5.40e-7 lb)
@@ -46,9 +46,17 @@ S = c*l;            % reference area, m^2
 
 %%
 % Get atmospheric data
+HIB = dcm(x(10),x(11),x(12));
 [rho,pres,temp,a,mu] = atmos(x(9));
-[u_a,v_a,w_a] = get_local_vel(x(7),x(8),x(9));
-% u_a = 0;    v_a = 0;    w_a = 0;
+
+% Get flowfield
+if use_flowfield
+    [ux_a,uy_a,uz_a] = get_local_vel(x(7),x(8),x(9));
+    wind = HIB'*[ux_a;uy_a;uz_a];
+    u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
+else
+    u_a = 0;        v_a = 0;        w_a = 0;
+end
 
 %%
 % Find forces acting on aircraft
@@ -87,12 +95,12 @@ N =	Cn*qbarS*l;
 % Determine the time derivatives of the state variables
 % Based on equations 3.6-19 to 3.6-39 from Stengel
 
-% u_d = X/m - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
-% v_d = Y/m + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
-% w_d = Z/m + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
 u_d = X/m - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
-v_d = Y/m - x(6)*x(1) + x(4)*x(3);
-w_d = Z/m + g*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
+v_d = Y/m + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
+w_d = Z/m + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
+% u_d = X/m - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
+% v_d = Y/m - x(6)*x(1) + x(4)*x(3);
+% w_d = Z/m + g*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
 % u_d = X/m - g*sin(x(11));
 % v_d = Y/m;
 % w_d = Z/m + g*cos(x(11));
@@ -106,7 +114,6 @@ r_d = (Ixx*N + Ixz*L + (Ixx*(Ixx-Iyy)+Ixz*Ixz)*x(4)*x(5) - ...
 % q_d = M/Iyy - p*r*Ixx/Iyy - r^2*tan(x(11));
 % r_d = N/Izz + p*q*Ixx/Izz + r*q*tan(x(11));
 
-HIB = dcm(x(10),x(11),x(12));
 y = HIB * [x(1);x(2);x(3)];
 x_d = y(1);
 y_d = y(2);

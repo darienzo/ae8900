@@ -22,98 +22,106 @@ close all;
 % clear all;
 clc;
 
-global rad2deg deg2rad data
+global rad2deg deg2rad data use_flowfield
 
 ANIMATE = 0;
 PLOT = 1;
 RANDOM_IC = 1;
-addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow';
+addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow_2-0.5-0';
 vel0 = 30;
-alt0 = 1000;
-N = 10;
-tend = 3;
+alt0 = 40;
+use_flowfield = 1;
+N = 5;
+tend = 10;
 
-data = flowfield(addr,alt0,30);
+if use_flowfield
+    data = flowfield(addr,alt0,30);
+else
+    data = 0;
+end
 rad2deg = 180/pi;
 deg2rad = pi/180;
 
 seed = 123;
 rng(seed);
 
+wb = waitbar(0,'Chaff Particles Processing');
 tot_start = tic;
 for n=1:N
-if RANDOM_IC
-    alpha0 = (25*rand(1)-12.5)*deg2rad
-    phi0 = (2*rand(1)-1)*deg2rad
-    psi0 = (10*rand(1)-5)*deg2rad
-    u0 = 5*rand(1)-2.5+vel0;
-    v0 = 5*rand(1)-2.5;
-    w0 = 15*rand(1)-7.5;
-else
-    alpha0 = 0*deg2rad;
-    phi0 = 0*deg2rad;
-    psi0 = 0*deg2rad;
-    v0 = 0;
-    w0 = 0;
-end
-
-% Set rotation rates to optimize to (rad/s)
-p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
-
-%% State initial conditions
-x0(1) = u0;
-x0(2) = v0;
-x0(3) = w0;
-x0(4) = p;
-x0(5) = q;
-x0(6) = r;
-x0(7) = 0;
-x0(8) = 0;
-x0(9) = alt0;
-x0(10) = phi0;
-x0(11) = alpha0;
-x0(12) = psi0;
-% x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
-% x0(14) = x0(11);                            %alpha
-% x0(15) = x0(2)/x0(13);                      %tilt angle
-
-t0 = 0;
-
-%% Simulation
-tstart = tic;
-
-% ode45
-tspan = [t0:0.001:tend];
-opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-8,'AbsTol',1e-10);
-[t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
-x(n,:,:) = x_tmp;
-
-% % odehybrid
-% tspan = [t0,tend];
-% [t,x_tmp] = rkadapt(@eom,tspan,x0);
-% x(n,:,:) = x_tmp;
-
-% % rk4
-% tspan = [t0:1e-4:tend];
-% [t,x_tmp] = rk4(@eom,t0,tend,x0,length(tspan));
-% x(n,:,:) = x_tmp';
-
-% % acado
-% settings = ACADOintegratorsSettings;
-% settings.Model = { @eom };        % matlab version
-% % settings.Model = 'eom_cpp';         % cpp version
-% settings.Integrator = 'BDF';
-% settings.Tolerance = 1e-2;
-% settings.MaxNumberOfSteps = 1000000000;
-% settings.MinimumStepSize = 1e-25;
-% settings.InitialStepSize = 1e-3;
-% [ xend, output ] = ACADOintegrators( settings,x0',t0,tend )
-% t = output.xTrajectory(:,1);
-% x(n,:,:) = output.xTrajectory(:,2:end);
-
-toc(tstart)
+    if RANDOM_IC
+        alpha0 = (25*rand(1)-12.5)*deg2rad
+        phi0 = (2*rand(1)-1)*deg2rad
+        psi0 = (10*rand(1)-5)*deg2rad
+        u0 = 5*rand(1)-2.5+vel0;
+        v0 = 5*rand(1)-2.5;
+        w0 = 15*rand(1)-7.5;
+    else
+        alpha0 = 0*deg2rad;
+        phi0 = 0*deg2rad;
+        psi0 = 0*deg2rad;
+        v0 = 0;
+        w0 = 0;
+    end
+    
+    % Set rotation rates to optimize to (rad/s)
+    p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
+    
+    %% State initial conditions
+    x0(1) = u0;
+    x0(2) = v0;
+    x0(3) = w0;
+    x0(4) = p;
+    x0(5) = q;
+    x0(6) = r;
+    x0(7) = 0;
+    x0(8) = 0;
+    x0(9) = alt0;
+    x0(10) = phi0;
+    x0(11) = alpha0;
+    x0(12) = psi0;
+    % x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
+    % x0(14) = x0(11);                            %alpha
+    % x0(15) = x0(2)/x0(13);                      %tilt angle
+    
+    t0 = 0;
+    
+    %% Simulation
+    tstart = tic;
+    
+    % ode45
+    tspan = [t0:0.001:tend];
+    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-8,'AbsTol',1e-10);
+    [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+    x(n,:,:) = x_tmp;
+    
+    % % odehybrid
+    % tspan = [t0,tend];
+    % [t,x_tmp] = rkadapt(@eom,tspan,x0);
+    % x(n,:,:) = x_tmp;
+    
+    % % rk4
+    % tspan = [t0:1e-4:tend];
+    % [t,x_tmp] = rk4(@eom,t0,tend,x0,length(tspan));
+    % x(n,:,:) = x_tmp';
+    
+    % % acado
+    % settings = ACADOintegratorsSettings;
+    % settings.Model = { @eom };        % matlab version
+    % % settings.Model = 'eom_cpp';         % cpp version
+    % settings.Integrator = 'BDF';
+    % settings.Tolerance = 1e-2;
+    % settings.MaxNumberOfSteps = 1000000000;
+    % settings.MinimumStepSize = 1e-25;
+    % settings.InitialStepSize = 1e-3;
+    % [ xend, output ] = ACADOintegrators( settings,x0',t0,tend )
+    % t = output.xTrajectory(:,1);
+    % x(n,:,:) = output.xTrajectory(:,2:end);
+    
+    toc(tstart)
+    waitbar(n/N);
 end
 toc(tot_start)
+close(wb);
 
 %% Plot
 if PLOT
