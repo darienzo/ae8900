@@ -26,13 +26,13 @@ global rad2deg deg2rad data use_flowfield Re_data t_data force_data
 
 ANIMATE = 0;
 PLOT = 1;
-RANDOM_IC = 0;
+RANDOM_IC = 1;
 addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow_2-0.5-0';
 vel0 = 30;
 alt0 = 40;
 use_flowfield = 0;
-N = 1;
-tend = 1;
+N = 6;
+tend = 10;
 if use_flowfield
     data = flowfield(addr,alt0,30);
 else
@@ -41,19 +41,19 @@ end
 rad2deg = 180/pi;
 deg2rad = pi/180;
 
-seed = 123;
+seed = 1;
 rng(seed);
 
-wb = waitbar(0,'Chaff Particles Processing');
+wb = waitbar(0,'Processing');
 tot_start = tic;
 for n=1:N
     if RANDOM_IC
-        alpha0 = (25*rand(1)-12.5)*deg2rad
-        phi0 = (2*rand(1)-1)*deg2rad
-        psi0 = (10*rand(1)-5)*deg2rad
-        u0 = 5*rand(1)-2.5+vel0;
-        v0 = 5*rand(1)-2.5;
-        w0 = 15*rand(1)-7.5;
+        alpha0 = (10*randn(1))*deg2rad
+        phi0 = (10*randn(1))*deg2rad
+        psi0 = (10*randn(1))*deg2rad
+        u0 = 5*randn(1)+vel0;
+        v0 = 5*randn(1);
+        w0 = 5*randn(1);
     else
         alpha0 = 0*deg2rad;
         phi0 = 0*deg2rad;
@@ -62,6 +62,8 @@ for n=1:N
         v0 = 0;
         w0 = 0;
     end
+    waitbar((n-1)/N,sprintf('Processing - phi0: %f alpha0: %f psi0: %f u0: %f v0: %f w0: %f', ...
+        phi0*rad2deg,alpha0*rad2deg,psi0*rad2deg,u0,v0,w0));
     
     % Set rotation rates to optimize to (rad/s)
     p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
@@ -118,8 +120,8 @@ for n=1:N
     % x(n,:,:) = output.xTrajectory(:,2:end);
     
     toc(tstart)
-    waitbar(n/N);
 end
+waitbar(n/N,'Processing');
 toc(tot_start)
 close(wb);
 
