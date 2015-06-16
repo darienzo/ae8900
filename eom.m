@@ -85,8 +85,10 @@ Cx = Ca;
 Cy = Csf*sin(xi) - Cn*cos(xi);
 Cz = -Cn*sin(xi) - Csf*cos(xi);
 Cl = Cma;
-Cm = Cmn*sin(xi) - Cmsf*cos(xi);
-Cn = Cmn*cos(xi) + Cmsf*sin(xi);
+% Cm = Cmn*sin(xi) - Cmsf*cos(xi);
+% Cn = Cmn*cos(xi) + Cmsf*sin(xi);
+Cm = Cmn;
+Cn = Cmsf;
 
 X = Cx*qbarS;
 Y = Cy*qbarS;

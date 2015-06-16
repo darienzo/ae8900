@@ -32,7 +32,7 @@ vel0 = 30;
 alt0 = 40;
 use_flowfield = 0;
 N = 6;
-tend = 10;
+tend = 1;
 if use_flowfield
     data = flowfield(addr,alt0,30);
 else
@@ -41,7 +41,7 @@ end
 rad2deg = 180/pi;
 deg2rad = pi/180;
 
-seed = 1;
+seed = 987;
 rng(seed);
 
 wb = waitbar(0,'Processing');
