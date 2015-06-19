@@ -70,4 +70,5 @@ zc = (max(unique(rawdata.z)) - min(unique(rawdata.z)))/2;
 data.x = (data.x - xc)*scale;
 data.y = (data.y - yc)*scale;
 data.z = (data.z - zc)*scale + alt0;
+save('flowfield.mat','data')
 cd(here);

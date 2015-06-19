@@ -30,11 +30,16 @@ RANDOM_IC = 1;
 addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow_2-0.5-0';
 vel0 = 30;
 alt0 = 40;
-use_flowfield = 0;
-N = 6;
+use_flowfield = 1;
+flowfile = 'flowfield.mat';
+N = 3;
 tend = 1;
 if use_flowfield
-    data = flowfield(addr,alt0,30);
+    if isempty(flowfile)
+        data = flowfield(addr,alt0,30);
+    else
+        load(strcat(addr,filesep,'flowfield.mat'));
+    end
 else
     data = 0;
 end
@@ -62,7 +67,9 @@ for n=1:N
         v0 = 0;
         w0 = 0;
     end
-    waitbar((n-1)/N,sprintf('Processing - phi0: %f alpha0: %f psi0: %f u0: %f v0: %f w0: %f', ...
+    waitbar((n-1)/N);
+    set(get(findobj(wb,'type','axes'),'title'), 'string', ...
+        sprintf('Processing - phi0: %f alpha0: %f psi0: %f u0: %f v0: %f w0: %f', ...
         phi0*rad2deg,alpha0*rad2deg,psi0*rad2deg,u0,v0,w0));
     
     % Set rotation rates to optimize to (rad/s)
