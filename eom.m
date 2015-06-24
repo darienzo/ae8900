@@ -31,7 +31,7 @@ function x_dot = eom(t,x)
 t
 
 global g m Ixx Iyy Izz Ixy Ixz Iyz c l S use_flowfield ...
-    Re_data t_data force_data
+    Re_data t_data force_data lvar
 
 g = 9.8;            % gravitational acceleration, m/s^2
 m = 2.4494e-7;      % mass, kg (5.40e-7 lb)
@@ -42,7 +42,7 @@ Ixz = 0.0;          % product moment of inertia, kg*m^2
 Ixy = 0.0;          % product moment of inertia, kg*m^2
 Iyz = 0.0;          % product moment of inertia, kg*m^2
 c = 0.0001524;      % reference width, m (0.006 in)
-l = 0.045212;       % reference length, m (1.78 in)
+l = 0.045212 + lvar;       % reference length, m (1.78 in)
 S = c*l;            % reference area, m^2
 
 %%

@@ -22,7 +22,7 @@ close all;
 % clear all;
 clc;
 
-global rad2deg deg2rad data use_flowfield Re_data t_data force_data
+global rad2deg deg2rad data use_flowfield Re_data t_data force_data lvar
 
 ANIMATE = 0;
 PLOT = 1;
@@ -31,10 +31,10 @@ addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\ae8900_cfd\baffle\postProc
 % addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow_2-0.5-0';
 vel0 = 30;
 alt0 = 40;
-use_flowfield = 1;
+use_flowfield = 0;
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 3;
-tend = 1;
+N = 10;
+tend = 5;
 if use_flowfield
     if ~exist(flowfile)
         data = flowfield(addr,alt0,30);
@@ -60,6 +60,7 @@ for n=1:N
         u0 = 5*randn(1)+vel0;
         v0 = 5*randn(1);
         w0 = 5*randn(1);
+        lvar = 0.0005*randn(1);
     else
         alpha0 = 0*deg2rad;
         phi0 = 0*deg2rad;
@@ -67,6 +68,7 @@ for n=1:N
         u0 = vel0;
         v0 = 0;
         w0 = 0;
+        lvar = 0;
     end
     waitbar((n-1)/N);
     set(get(findobj(wb,'type','axes'),'title'), 'string', ...
