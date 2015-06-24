@@ -19,7 +19,8 @@ for i=1:length(filelist)
 %         try
             fid = fopen(filelist(i).name);
             disp(strcat('Reading in',32,filelist(i).name));
-            nameparts = regexp(filelist(i).name,'[_\.]','split');
+            tmp = regexp(filelist(i).name,'(.raw)','split');
+            nameparts = regexp(tmp{1},'[_]','split');
             line = fgetl(fid);
             while ischar(line)
                 lineparts = regexp(line,'\s+','split');
@@ -51,6 +52,9 @@ ys = unique(rawdata.y);
 zs = unique(rawdata.z);
 [data.x,data.y,data.z] = meshgrid(xs,ys,zs);
 dims = size(data.x);
+wb = waitbar(0,'Processing');
+N = dims(1)*dims(2)*dims(3);
+n = 0;
 for i=1:dims(1)
     for j=1:dims(2)
         for k=1:dims(3)
@@ -61,14 +65,18 @@ for i=1:dims(1)
             data.ux(i,j,k) = rawdata.ux(ind);
             data.uy(i,j,k) = rawdata.uy(ind);
             data.uz(i,j,k) = rawdata.uz(ind);
+            n = n+1;
+            waitbar(n/N);
         end
     end
 end
-xc = (max(unique(rawdata.x)) - min(unique(rawdata.x)))/2;
-yc = (max(unique(rawdata.y)) - min(unique(rawdata.y)))/2;
-zc = (max(unique(rawdata.z)) - min(unique(rawdata.z)))/2;
-data.x = (data.x - xc)*scale;
-data.y = (data.y - yc)*scale;
-data.z = (data.z - zc)*scale + alt0;
+close(wb);
+% xc = (max(unique(rawdata.x)) - min(unique(rawdata.x)))/2;
+% yc = (max(unique(rawdata.y)) - min(unique(rawdata.y)))/2;
+% zc = (max(unique(rawdata.z)) - min(unique(rawdata.z)))/2;
+% data.x = (data.x - xc)*scale;
+% data.y = (data.y - yc)*scale;
+% data.z = (data.z - zc)*scale + alt0;
+disp('Saving data');
 save('flowfield.mat','data')
 cd(here);

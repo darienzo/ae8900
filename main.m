@@ -27,18 +27,19 @@ global rad2deg deg2rad data use_flowfield Re_data t_data force_data
 ANIMATE = 0;
 PLOT = 1;
 RANDOM_IC = 1;
-addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow_2-0.5-0';
+addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\ae8900_cfd\baffle\postProcessing\sets\15';
+% addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\my_project\flowfields\constant_flow_2-0.5-0';
 vel0 = 30;
 alt0 = 40;
 use_flowfield = 1;
-flowfile = 'flowfield.mat';
+flowfile = strcat(addr,filesep,'flowfield.mat');
 N = 3;
 tend = 1;
 if use_flowfield
-    if isempty(flowfile)
+    if ~exist(flowfile)
         data = flowfield(addr,alt0,30);
     else
-        load(strcat(addr,filesep,'flowfield.mat'));
+        load('flowfield.mat');
     end
 else
     data = 0;
