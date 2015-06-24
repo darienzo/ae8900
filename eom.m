@@ -61,7 +61,7 @@ end
 
 %%
 % Find forces acting on aircraft
-u = x(1)+u_a;   v = x(2)+v_a;   w = x(3)+w_a;
+u = x(1)-u_a;   v = x(2)-v_a;   w = x(3)-w_a;
 p = x(4);       q = x(5);       r = x(6);
 V = sqrt(u^2 + v^2 + w^2);
 alpha = atan2(sqrt(v^2+w^2),u);
