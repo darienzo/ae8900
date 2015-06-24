@@ -52,7 +52,7 @@ ys = unique(rawdata.y);
 zs = unique(rawdata.z);
 [data.x,data.y,data.z] = meshgrid(xs,ys,zs);
 dims = size(data.x);
-wb = waitbar(0,'Processing');
+wb = waitbar(0,'Processing Flow Data');
 N = dims(1)*dims(2)*dims(3);
 n = 0;
 for i=1:dims(1)
@@ -71,12 +71,12 @@ for i=1:dims(1)
     end
 end
 close(wb);
-% xc = (max(unique(rawdata.x)) - min(unique(rawdata.x)))/2;
-% yc = (max(unique(rawdata.y)) - min(unique(rawdata.y)))/2;
-% zc = (max(unique(rawdata.z)) - min(unique(rawdata.z)))/2;
-% data.x = (data.x - xc)*scale;
-% data.y = (data.y - yc)*scale;
-% data.z = (data.z - zc)*scale + alt0;
+xc = (max(unique(rawdata.x)) - min(unique(rawdata.x)))/2;
+yc = (max(unique(rawdata.y)) - min(unique(rawdata.y)))/2;
+zc = (max(unique(rawdata.z)) - min(unique(rawdata.z)))/2;
+data.x = (data.x - xc)*scale;
+data.y = (data.y - yc)*scale;
+data.z = (data.z - zc)*scale + alt0;
 disp('Saving data');
 save('flowfield.mat','data')
 cd(here);
