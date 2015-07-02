@@ -1,5 +1,0 @@
-In the acado/build directory, run
-
-find /path/to/files -type f -exec sed -i 's/std=c++11/std=gnu++11/g' {} \;
-
-before running "make" to get rid of the popen error while compiling.

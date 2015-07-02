@@ -1,3 +1,0 @@
-Branch: stable
-Commit: 1da0726967cdc18ac887846c29648075653d1ba6
-Remote: acado/acado
