@@ -1,11 +1,8 @@
 %% Read in the velocity flowfield
 % Using the output from OpenFoam read in the x,y,z velocity components for
 % read in the computed flowfield
-function data = flowfield2(addr,alt0,scale)
+function data = flowfield2(addr,alt0)
 global Fx Fy Fz
-if nargin<3
-    scale = 1;
-end
 
 here = pwd;
 tol = 0.001;
@@ -52,7 +49,7 @@ end
 disp('Reformatting data');
 xs = rawdata.x';
 ys = rawdata.y';
-zs = rawdata.z';
+zs = rawdata.z' + alt0;
 ux = rawdata.ux';
 uy = rawdata.uy';
 uz = rawdata.uz';

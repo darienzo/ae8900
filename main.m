@@ -23,22 +23,23 @@ close all;
 clc;
 
 global rad2deg deg2rad data use_flowfield Re_data t_data force_data lvar ...
-    Fx Fy Fz
+    Fx Fy Fz alt0
 
 ANIMATE = 0;
 PLOT = 1;
 RANDOM_IC = 1;
 % addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\ae8900_cfd\baffle\postProcessing\sets\15';
-addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\heli_test';
+addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
 vel0 = 30;
 alt0 = 40;
+loc0 = [7 29 alt0+24];
 use_flowfield = 1;
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 1;
-tend = 0.5;
+N = 10;
+tend = 5;
 if use_flowfield
     if ~exist(flowfile)
-        data = flowfield2(addr,alt0);
+        data = flowfield2(addr);
     else
         load(flowfile);
     end
@@ -66,8 +67,8 @@ for n=1:N
         alpha0 = 0*deg2rad;
         phi0 = 0*deg2rad;
         psi0 = 0*deg2rad;
-        u0 = vel0;
-        v0 = 0;
+        u0 = 0;
+        v0 = vel0;
         w0 = 0;
         lvar = 0;
     end
@@ -86,9 +87,9 @@ for n=1:N
     x0(4) = p;
     x0(5) = q;
     x0(6) = r;
-    x0(7) = 0;
-    x0(8) = 0;
-    x0(9) = alt0;
+    x0(7) = loc0(1);
+    x0(8) = loc0(2);
+    x0(9) = loc0(3);
     x0(10) = phi0;
     x0(11) = alpha0;
     x0(12) = psi0;

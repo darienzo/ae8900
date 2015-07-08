@@ -1,18 +1,16 @@
 global Fx Fy Fz
 
-addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\heli_test';
+addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
 flowfile = strcat(addr,filesep,'flowfield.mat');
-if use_flowfield
-    if ~exist(flowfile)
-        data = flowfield2(addr,alt0);
-    else
-        load(flowfile);
-    end
+
+if ~exist(flowfile)
+    data = flowfield2(addr);
 else
-    data = 0;
+    load(flowfile);
 end
 
-[Xq,Yq,Zq] = meshgrid(-2.5:0.125:2.5);
+% [Xq,Yq,Zq] = meshgrid(-35:5:45,-30:5:70,-10:5:60);
+[Xq,Yq,Zq] = meshgrid(-15:5:25,-10:5:50,10:5:40);
 Uq = Fx(Xq,Yq,Zq);
 Vq = Fy(Xq,Yq,Zq);
 Wq = Fz(Xq,Yq,Zq);

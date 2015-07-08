@@ -31,7 +31,7 @@ function x_dot = eom(t,x)
 t
 
 global g m Ixx Iyy Izz Ixy Ixz Iyz c l S use_flowfield ...
-    Re_data t_data force_data lvar Fx Fy Fz
+    Re_data t_data force_data lvar Fx Fy Fz alt0
 
 g = 9.8;            % gravitational acceleration, m/s^2
 m = 2.4494e-7;      % mass, kg (5.40e-7 lb)
@@ -53,9 +53,13 @@ HIB = dcm(x(10),x(11),x(12));
 % Get flowfield
 if use_flowfield
 %     [ux_a,uy_a,uz_a] = get_local_vel(x(7),x(8),x(9));
-    ux_a = Fx(x(7),x(8),x(9));
-    uy_a = Fy(x(7),x(8),x(9));
-    uz_a = Fz(x(7),x(8),x(9));
+    ux_a = Fx(x(7),x(8),x(9)-alt0);
+    uy_a = Fy(x(7),x(8),x(9)-alt0);
+    uz_a = Fz(x(7),x(8),x(9)-alt0);
+    if isnan(ux_a)||isnan(uy_a)||isnan(uz_a)
+        keyboard
+        ux_a = 0;   uy_a = 40;  uz_a = 0;
+    end
     wind = HIB'*[ux_a;uy_a;uz_a];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 else
