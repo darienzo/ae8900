@@ -35,8 +35,8 @@ alt0 = 40;
 loc0 = [7 29 alt0+24];
 use_flowfield = 1;
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 10;
-tend = 5;
+N = 25;
+tend = 2;
 if use_flowfield
     if ~exist(flowfile)
         data = flowfield2(addr);

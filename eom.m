@@ -57,7 +57,7 @@ if use_flowfield
     uy_a = Fy(x(7),x(8),x(9)-alt0);
     uz_a = Fz(x(7),x(8),x(9)-alt0);
     if isnan(ux_a)||isnan(uy_a)||isnan(uz_a)
-        keyboard
+%         keyboard
         ux_a = 0;   uy_a = 40;  uz_a = 0;
     end
     wind = HIB'*[ux_a;uy_a;uz_a];
