@@ -33,9 +33,9 @@ addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forwar
 vel0 = 30;
 alt0 = 40;
 loc0 = [7 29 alt0+24];
-use_flowfield = 1;
+use_flowfield = 0;
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 25;
+N = 10;
 tend = 2;
 if use_flowfield
     if ~exist(flowfile)
@@ -56,12 +56,14 @@ wb = waitbar(0,'Processing');
 tot_start = tic;
 for n=1:N
     if RANDOM_IC
-        alpha0 = (10*randn(1))*deg2rad
-        phi0 = (10*randn(1))*deg2rad
-        psi0 = (10*randn(1))*deg2rad
+        alpha0 = (15*randn(1))*deg2rad
+        phi0 = (15*randn(1))*deg2rad
+        psi0 = (15*randn(1))*deg2rad
         u0 = 5*randn(1)+vel0;
-        v0 = 5*randn(1);
-        w0 = 5*randn(1);
+        v0 = 0;
+        w0 = 0;
+%         v0 = 5*randn(1);
+%         w0 = 5*randn(1);
         lvar = 0.0005*randn(1);
     else
         alpha0 = 0*deg2rad;
@@ -142,20 +144,21 @@ if PLOT
     figure()
     hold on
 %     for n=1:N
-        subplot(1,2,1), plot3(x(:,:,7)',x(:,:,8)',x(:,:,9)','LineWidth',2)
+        plot3(x(:,:,7)',x(:,:,8)',x(:,:,9)','LineWidth',2)
+%         subplot(1,2,1), plot3(x(:,:,7)',x(:,:,8)',x(:,:,9)','LineWidth',2)
         grid on
-        xlabel('x')
-        ylabel('y')
-        zlabel('z')
+        xlabel('x','FontSize',12,'FontWeight','bold')
+        ylabel('y','FontSize',12,'FontWeight','bold')
+        zlabel('z','FontSize',12,'FontWeight','bold')
         
-        subplot(1,2,2), plot(t,x(:,:,7),'LineWidth',2), grid on
-        hold on
-        plot(t,x(:,:,8),'r','LineWidth',2)
-        plot(t,x(:,:,9),'g','LineWidth',2)
-        xlim([0 tend])
-        legend('north (m)','east (m)','altitude (m)')
-        xlabel('time (s)')
-        ylabel('position (m)')
+%         subplot(1,2,2), plot(t,x(:,:,7),'LineWidth',2), grid on
+%         hold on
+%         plot(t,x(:,:,8),'r','LineWidth',2)
+%         plot(t,x(:,:,9),'g','LineWidth',2)
+%         xlim([0 tend])
+%         legend('north (m)','east (m)','altitude (m)')
+%         xlabel('time (s)')
+%         ylabel('position (m)')
 %     end
     hold off
 
@@ -247,7 +250,7 @@ if PLOT
 %     end
     hold off
         
-    set(findall(gcf,'type','text'),'FontSize',10)
+    set(findall(gcf,'type','text'),'FontSize',12,'FontWeight','bold')
 end
 
 %% Animate
@@ -273,6 +276,12 @@ if ANIMATE
             ' required to view animation.'));
     end
 end
+
+%% Get cloud size in each dimension
+x_width = max(x(:,end,7))-min(x(:,end,7));
+y_width = max(x(:,end,8))-min(x(:,end,8));
+z_width = max(x(:,end,9))-min(x(:,end,9));
+ave_width = mean([x_width,y_width,z_width]);
 
 %% Save data to base workspace
 assignin('base','t',t);

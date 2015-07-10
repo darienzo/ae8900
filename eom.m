@@ -63,7 +63,9 @@ if use_flowfield
     wind = HIB'*[ux_a;uy_a;uz_a];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 else
-    u_a = 0;        v_a = 0;        w_a = 0;
+    wind = HIB'*[3;10;-1];
+%     wind = HIB'*[0;0;0];
+    u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 end
 
 %%
@@ -109,9 +111,13 @@ force_data(end+1,:) = [X,Y,Z,L,M,N];
 % Determine the time derivatives of the state variables
 % Based on equations 3.6-19 to 3.6-39 from Stengel
 
-u_d = X/m - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
-v_d = Y/m + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
-w_d = Z/m + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
+u_d = X/m - g*sin(x(11)) + x(6)*v - x(5)*w;
+v_d = Y/m + g*sin(x(10))*cos(x(11)) - x(6)*u + x(4)*w;
+w_d = Z/m + g*cos(x(10))*cos(x(11)) + x(5)*u - x(4)*v;
+% u_d = X/m - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
+% v_d = Y/m + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
+% w_d = Z/m + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
+
 % u_d = X/m - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
 % v_d = Y/m - x(6)*x(1) + x(4)*x(3);
 % w_d = Z/m + g*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
