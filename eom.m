@@ -63,8 +63,8 @@ if use_flowfield
     wind = HIB'*[ux_a;uy_a;uz_a];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 else
-    wind = HIB'*[3;10;-1];
-%     wind = HIB'*[0;0;0];
+%     wind = HIB'*[3;10;-1];
+    wind = HIB'*[0;0;0];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 end
 
