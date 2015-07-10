@@ -286,3 +286,4 @@ ave_width = mean([x_width,y_width,z_width]);
 %% Save data to base workspace
 assignin('base','t',t);
 assignin('base','x',x);
+assignin('base','widths',[x_width,y_width,z_width,ave_width])
