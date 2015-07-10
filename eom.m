@@ -3,8 +3,7 @@
 % dynamics
 function x_dot = eom(t,x)
 %%
-% Based on Robert Stengel's [1] Flight Dynamics slides:
-% http://www.princeton.edu/~stengel/MAE331Lecture10.pdf
+% Based on Robert Stengel's Flight Dynamics:
 %
 % Input:
 %   Time t
@@ -28,11 +27,15 @@ function x_dot = eom(t,x)
 % Calls:
 %  atmos.m
 %  dcm.m
+
+% Print current time
 t
 
+% Declare global variables
 global g m Ixx Iyy Izz Ixy Ixz Iyz c l S use_flowfield ...
     Re_data t_data force_data lvar Fx Fy Fz alt0
 
+% Set chaff property values
 g = 9.8;            % gravitational acceleration, m/s^2
 m = 2.4494e-7;      % mass, kg (5.40e-7 lb)
 Ixx = 2.5761e-16;   % roll moment of inertia, kg*m^2 (19.0e-17 slug*ft^2)
