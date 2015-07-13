@@ -63,7 +63,7 @@ if use_flowfield
 %         keyboard
         ux_a = 0;   uy_a = 40;  uz_a = 0;
     end
-    wind = HIB'*[ux_a;uy_a;-uz_a];
+    wind = HIB'*[ux_a; uy_a; uz_a];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 else
 %     wind = HIB'*[3;10;-1];
