@@ -38,7 +38,7 @@ loc0 = [7.5 25 alt0+24];     %side
 % loc0 = [0 0 alt0+0];
 use_flowfield = 1;
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 1;
+N = 10;
 tend = 2;
 if use_flowfield
     if ~exist(flowfile)
@@ -61,7 +61,7 @@ for n=1:N
     if RANDOM_IC
         alpha0 = (15*randn(1))*deg2rad
         phi0 = (15*randn(1))*deg2rad
-        psi0 = (15*randn(1)-45)*deg2rad
+        psi0 = (15*randn(1)-135)*deg2rad
         HIB = dcm(phi0,alpha0,psi0);
         xdot0 = (5*randn(1)+vel0)*cos(pi/4);
         ydot0 = (5*randn(1)+vel0)*sin(pi/4);
@@ -111,7 +111,8 @@ for n=1:N
     % ode45
     tspan = [t0:0.001:tend];
     opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-8,'AbsTol',1e-10);
-    [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+%     [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+    [t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
     x(n,:,:) = x_tmp;
     
     % % odehybrid
