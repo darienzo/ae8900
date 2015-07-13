@@ -28,6 +28,7 @@ global rad2deg deg2rad data use_flowfield Re_data t_data force_data lvar ...
 ANIMATE = 0;
 PLOT = 1;
 RANDOM_IC = 1;
+use_flowfield = 1;
 % addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\ae8900_cfd\baffle\postProcessing\sets\15';
 addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
 % addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\forward_flight'
@@ -36,7 +37,6 @@ alt0 = 40;
 % loc0 = [3.5 24 alt0+27.25];     %top
 loc0 = [7.5 25 alt0+24];     %side
 % loc0 = [0 0 alt0+0];
-use_flowfield = 1;
 flowfile = strcat(addr,filesep,'flowfield.mat');
 N = 10;
 tend = 2;
@@ -44,7 +44,7 @@ if use_flowfield
     if ~exist(flowfile)
         data = flowfield2(addr);
     else
-        load(flowfile);
+%         load(flowfile);
     end
 else
     data = 0;
@@ -60,22 +60,25 @@ tot_start = tic;
 for n=1:N
     if RANDOM_IC
         alpha0 = (15*randn(1))*deg2rad
-        phi0 = (15*randn(1))*deg2rad
-        psi0 = (15*randn(1)-135)*deg2rad
+        phi0 = (15*randn(1)+90)*deg2rad
+        psi0 = (15*randn(1)+315)*deg2rad
         HIB = dcm(phi0,alpha0,psi0);
         xdot0 = (5*randn(1)+vel0)*cos(pi/4);
-        ydot0 = (5*randn(1)+vel0)*sin(pi/4);
+        ydot0 = (5*randn(1)-vel0)*sin(pi/4);
         zdot0 = 0;
         uvw = HIB'*[xdot0; ydot0; zdot0;];
         u0 = uvw(1);    v0 = uvw(2);    w0 = uvw(3);
         lvar = 0.0005*randn(1);
     else
         alpha0 = 0*deg2rad;
-        phi0 = 0*deg2rad;
-        psi0 = 0*deg2rad;
-        u0 = 0;
-        v0 = vel0;
-        w0 = 0;
+        phi0 = 90*deg2rad;
+        psi0 = 315*deg2rad;
+        HIB = dcm(phi0,alpha0,psi0);
+        xdot0 = (vel0)*cos(pi/4);
+        ydot0 = (-vel0)*sin(pi/4);
+        zdot0 = 0;
+        uvw = HIB'*[xdot0; ydot0; zdot0;];
+        u0 = uvw(1);    v0 = uvw(2);    w0 = uvw(3);
         lvar = 0;
     end
     set(get(findobj(wb,'type','axes'),'title'), 'string', ...
