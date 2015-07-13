@@ -33,7 +33,7 @@ t
 
 % Declare global variables
 global g m Ixx Iyy Izz Ixy Ixz Iyz c l S use_flowfield ...
-    Re_data t_data force_data lvar Fx Fy Fz alt0
+    Re_data t_data force_data lvar Fx Fy Fz alt0 vel_data
 
 % Set chaff property values
 g = 9.8;            % gravitational acceleration, m/s^2
@@ -63,10 +63,11 @@ if use_flowfield
 %         keyboard
         ux_a = 0;   uy_a = 40;  uz_a = 0;
     end
-    wind = HIB'*[ux_a;uy_a;uz_a];
+    wind = HIB'*[ux_a;uy_a;-uz_a];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 else
 %     wind = HIB'*[3;10;-1];
+%     wind = HIB'*[0;0;-5];
     wind = HIB'*[0;0;0];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 end
@@ -141,6 +142,7 @@ y = HIB * [x(1);x(2);x(3)];
 x_d = y(1);
 y_d = y(2);
 z_d = y(3);
+vel_data(end+1,:) = [x_d;y_d;z_d];
 
 phi_d = x(4) + (x(5)*sin(x(10)) + x(6)*cos(x(10)))*tan(x(11));
 theta_d = x(5)*cos(x(10)) - x(6)*sin(x(10));

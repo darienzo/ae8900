@@ -23,19 +23,21 @@ close all;
 clc;
 
 global rad2deg deg2rad data use_flowfield Re_data t_data force_data lvar ...
-    Fx Fy Fz alt0
+    Fx Fy Fz alt0 vel_data
 
 ANIMATE = 0;
 PLOT = 1;
 RANDOM_IC = 1;
 % addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\ae8900_cfd\baffle\postProcessing\sets\15';
-addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
+% addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
+addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\forward_flight'
 vel0 = 30;
 alt0 = 40;
-loc0 = [7 29 alt0+24];
+% loc0 = [3.5 24 alt0+27.25];     %top
+loc0 = [0 0 alt0+0];
 use_flowfield = 0;
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 10;
+N = 1;
 tend = 2;
 if use_flowfield
     if ~exist(flowfile)
@@ -56,14 +58,15 @@ wb = waitbar(0,'Processing');
 tot_start = tic;
 for n=1:N
     if RANDOM_IC
-        alpha0 = (15*randn(1))*deg2rad
+        alpha0 = (15*randn(1)+90)*deg2rad
         phi0 = (15*randn(1))*deg2rad
         psi0 = (15*randn(1))*deg2rad
-        u0 = 5*randn(1)+vel0;
-        v0 = 0;
-        w0 = 0;
-%         v0 = 5*randn(1);
-%         w0 = 5*randn(1);
+        HIB = dcm(phi0,alpha0,psi0);
+        xdot0 = 0;
+        ydot0 = 0;
+        zdot0 = -5*randn(1)-vel0;
+        uvw = HIB'*[xdot0; ydot0; zdot0;];
+        u0 = uvw(1);    v0 = uvw(2);    w0 = uvw(3);
         lvar = 0.0005*randn(1);
     else
         alpha0 = 0*deg2rad;
@@ -74,10 +77,10 @@ for n=1:N
         w0 = 0;
         lvar = 0;
     end
-    waitbar((n-1)/N);
     set(get(findobj(wb,'type','axes'),'title'), 'string', ...
         sprintf('Processing - phi0: %f alpha0: %f psi0: %f u0: %f v0: %f w0: %f', ...
         phi0*rad2deg,alpha0*rad2deg,psi0*rad2deg,u0,v0,w0));
+    waitbar((n-1)/N);
     
     % Set rotation rates to optimize to (rad/s)
     p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
@@ -219,10 +222,21 @@ if PLOT
         xlim([0 tend])
 %     end
     hold off
-        
+    
     figure()
     hold on
-%     for n=1:N
+%     subplot(2,3,1), plot(t,vel_data(:,1),'LineWidth',2), grid on
+%         xlabel('time (s)')
+%         ylabel('u (m/s)')
+%         xlim([0 tend])
+%     subplot(2,3,2), plot(t,vel_data(:,2),'LineWidth',2), grid on
+%         xlabel('time (s)')
+%         ylabel('v (m/s)')
+%         xlim([0 tend])
+%     subplot(2,3,3), plot(t,vel_data(:,3),'LineWidth',2), grid on
+%         xlabel('time (s)')
+%         ylabel('w (m/s)')
+%         xlim([0 tend])
     subplot(2,3,1), plot(t,x(:,:,1),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('u (m/s)')
@@ -247,7 +261,6 @@ if PLOT
         xlabel('time (s)')
         ylabel('yaw rate (deg/s)')
         xlim([0 tend])
-%     end
     hold off
         
     set(findall(gcf,'type','text'),'FontSize',12,'FontWeight','bold')
