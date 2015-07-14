@@ -35,17 +35,17 @@ addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\forward_flight'
 vel0 = 30;
 alt0 = 40;
 % loc0 = [3.5 24 alt0+27.5];     %top
-loc0 = [3.5 20 alt0+21];     %bottom
+loc0 = [3.5 20 alt0+20.75];     %bottom
 % loc0 = [7.5 25 alt0+24];     %side
 % loc0 = [0 0 alt0+0];
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 10;
+N = 1;
 tend = 2;
 if use_flowfield
     if ~exist(flowfile)
         data = flowfield2(addr);
     else
-        load(flowfile);
+%         load(flowfile);
     end
 else
     data = 0;
@@ -114,8 +114,9 @@ for n=1:N
     
     % ode45
     tspan = [t0:0.001:tend];
-    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-6,'AbsTol',1e-8);
-    [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-2,'AbsTol',1e-2);
+%     [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+    [t,x_tmp,te,xe] = ode23s(@eom,tspan,x0,opts);
 %     [t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
     x(n,:,:) = x_tmp;
     

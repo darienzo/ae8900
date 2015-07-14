@@ -30,16 +30,16 @@ PLOT = 1;
 RANDOM_IC = 1;
 use_flowfield = 1;
 % addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\ae8900_cfd\baffle\postProcessing\sets\15';
-addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
-% addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\forward_flight'
+% addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
+addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\forward_flight'
 vel0 = 30;
 alt0 = 40;
 % loc0 = [3.5 24 alt0+27.25];     %top
 loc0 = [7.5 25 alt0+24];     %side
 % loc0 = [0 0 alt0+0];
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 10;
-tend = 2;
+N = 3;
+tend = 1.5;
 if use_flowfield
     if ~exist(flowfile)
         data = flowfield2(addr);
@@ -55,9 +55,11 @@ deg2rad = pi/180;
 seed = 988;
 rng(seed);
 
+skip_first = 3;
+
 wb = waitbar(0,'Processing');
 tot_start = tic;
-for n=1:N
+for n=1:N+skip_first
     if RANDOM_IC
         alpha0 = (15*randn(1))*deg2rad
         phi0 = (15*randn(1)+90)*deg2rad
@@ -81,10 +83,13 @@ for n=1:N
         u0 = uvw(1);    v0 = uvw(2);    w0 = uvw(3);
         lvar = 0;
     end
+    if n<=skip_first
+        continue
+    end
     set(get(findobj(wb,'type','axes'),'title'), 'string', ...
         sprintf('Processing - phi0: %f alpha0: %f psi0: %f u0: %f v0: %f w0: %f', ...
         phi0*rad2deg,alpha0*rad2deg,psi0*rad2deg,u0,v0,w0));
-    waitbar((n-1)/N);
+    waitbar((n-1)/(N+skip_first));
     
     % Set rotation rates to optimize to (rad/s)
     p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
