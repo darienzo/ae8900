@@ -29,8 +29,8 @@ ANIMATE = 0;
 PLOT = 1;
 RANDOM_IC = 1;
 % addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\ae8900_cfd\baffle\postProcessing\sets\15';
-% addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
-addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\forward_flight'
+addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
+% addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\forward_flight'
 vel0 = 30;
 alt0 = 40;
 loc0 = [3.5 24 alt0+27.5];     %top
@@ -52,7 +52,7 @@ end
 rad2deg = 180/pi;
 deg2rad = pi/180;
 
-seed = 987;
+seed = 988;
 rng(seed);
 
 wb = waitbar(0,'Processing');
@@ -113,9 +113,9 @@ for n=1:N
     
     % ode45
     tspan = [t0:0.001:tend];
-    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-8,'AbsTol',1e-10);
-%     [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
-    [t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
+    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-6,'AbsTol',1e-8);
+    [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+%     [t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
     x(n,:,:) = x_tmp;
     
     % % odehybrid
