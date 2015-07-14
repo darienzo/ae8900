@@ -113,8 +113,9 @@ for n=1:N
     
     % ode45
     tspan = [t0:0.001:tend];
-    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-6,'AbsTol',1e-8);
-    [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-2,'AbsTol',1e-2);
+%     [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+    [t,x_tmp,te,xe] = ode23s(@eom,tspan,x0,opts);
 %     [t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
     x(n,:,:) = x_tmp;
     
