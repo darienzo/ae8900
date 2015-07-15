@@ -38,7 +38,7 @@ alt0 = 40;
 loc0 = [7.5 25 alt0+24];     %side
 % loc0 = [0 0 alt0+0];
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 3;
+N = 4;
 tend = 1.5;
 if use_flowfield
     if ~exist(flowfile)
@@ -55,7 +55,7 @@ deg2rad = pi/180;
 seed = 988;
 rng(seed);
 
-skip_first = 3;
+skip_first = 6;
 
 wb = waitbar(0,'Processing');
 tot_start = tic;

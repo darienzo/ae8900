@@ -37,8 +37,8 @@ alt0 = 40;
 loc0 = [5.5 19 alt0+24];     %traditional
 % loc0 = [0 0 alt0+0];
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 3;
-tend = 1.5;
+N = 10;
+tend = 2;
 if use_flowfield
     if ~exist(flowfile)
         data = flowfield2(addr);
@@ -54,7 +54,7 @@ deg2rad = pi/180;
 seed = 988;
 rng(seed);
 
-skip_first = 3;
+skip_first = 0;
 
 wb = waitbar(0,'Processing');
 tot_start = tic;
@@ -117,9 +117,9 @@ for n=1:N+skip_first
     
     % ode45
     tspan = [t0:0.001:tend];
-    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-2,'AbsTol',1e-2);
-%     [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
-    [t,x_tmp,te,xe] = ode23s(@eom,tspan,x0,opts);
+    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-4,'AbsTol',1e-6);
+    [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
+%     [t,x_tmp,te,xe] = ode23s(@eom,tspan,x0,opts);
 %     [t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
     x(n,:,:) = x_tmp;
     
