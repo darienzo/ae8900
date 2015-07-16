@@ -35,10 +35,10 @@ use_flowfield = 1;
 addr = 'C:\Users\luthi_000\Documents\ae8900\flowfields\forward_flight'
 vel0 = 30;
 alt0 = 40;
-loc0 = [3.5 24 alt0+21];     %bottom
+loc0 = [3.5 24 alt0+20.75];     %bottom
 % loc0 = [0 0 alt0+0];
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 10;
+N = 11;
 tend = 2;
 if use_flowfield
     if ~exist(flowfile)
@@ -55,7 +55,7 @@ deg2rad = pi/180;
 seed = 456;
 rng(seed);
 
-skip_first = 0;
+skip_first = 6;
 
 wb = waitbar(0,'Processing');
 tot_start = tic;
