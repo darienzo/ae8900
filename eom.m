@@ -69,6 +69,10 @@ if use_flowfield
     ux_a = Fx(loc(1),loc(2),loc(3));
     uy_a = Fy(loc(1),loc(2),loc(3));
     uz_a = Fz(loc(1),loc(2),loc(3));
+    if abs(uy_a) < 3
+        keyboard
+        uy_a = -3;
+    end
     if isnan(ux_a)||isnan(uy_a)||isnan(uz_a)
         keyboard
 %         ux_a = 0;   uy_a = 40;  uz_a = 0;
