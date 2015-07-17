@@ -38,7 +38,7 @@ alt0 = 40;
 loc0 = [3.5 24 alt0+20.75];     %bottom
 % loc0 = [0 0 alt0+0];
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 10;
+N = 8;
 tend = 2;
 if use_flowfield
     if ~exist(flowfile)
@@ -55,7 +55,7 @@ deg2rad = pi/180;
 seed = 111;
 rng(seed);
 
-skip_first = 0;
+skip_first = 3;
 
 wb = waitbar(0,'Processing');
 tot_start = tic;
@@ -89,7 +89,7 @@ for n=1:N+skip_first
     set(get(findobj(wb,'type','axes'),'title'), 'string', ...
         sprintf('Processing - phi0: %f alpha0: %f psi0: %f u0: %f v0: %f w0: %f', ...
         phi0*rad2deg,alpha0*rad2deg,psi0*rad2deg,u0,v0,w0));
-    waitbar((n-1)/N);
+    waitbar((n-1)/(N+skip_first));
     
     % Set rotation rates to optimize to (rad/s)
     p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
