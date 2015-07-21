@@ -55,6 +55,7 @@ xlabel('time (s)')
 ylabel('relative velocity (m/s)')
 xlim([0 tend])
 hold off
+set(findall(gcf,'type','text'),'FontSize',12,'FontWeight','bold')
 if plot_rel_vel
     for i=1:N
         for j=1:length(x(1,:,1))
@@ -73,6 +74,7 @@ xlabel('time (s)')
 ylabel('inertial velocity (m/s)')
 xlim([0 tend])
 hold off
+set(findall(gcf,'type','text'),'FontSize',12,'FontWeight','bold')
     
 % Plot rates
 figure()
@@ -104,3 +106,10 @@ xlim([0 tend])
 hold off
 
 set(findall(gcf,'type','text'),'FontSize',12,'FontWeight','bold')
+
+%% Get cloud size and velocity in each dimension
+x_width = max(x(:,end,7))-min(x(:,end,7));
+y_width = max(x(:,end,8))-min(x(:,end,8));
+z_width = max(x(:,end,9))-min(x(:,end,9));
+ave_width = mean([x_width,y_width,z_width])
+ave_vel = mean(Vi(:,end))
