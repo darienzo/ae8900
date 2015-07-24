@@ -55,8 +55,9 @@ HIB = dcm(x(10),x(11),x(12));
 
 % Get flowfield
 if use_flowfield
-%     [ux_a,uy_a,uz_a] = get_local_vel(x(7),x(8),x(9));
     loc = [x(7),x(8),x(9)-alt0];
+    
+    % Check if within bounds, otherwise move to be so
     if loc(1)<-35
         loc(1) = -35;
     end
@@ -66,22 +67,21 @@ if use_flowfield
     if loc(3)<-10
         loc(3) = -10;
     end
+    
     ux_a = Fx(loc(1),loc(2),loc(3));
     uy_a = Fy(loc(1),loc(2),loc(3));
     uz_a = Fz(loc(1),loc(2),loc(3));
-%     if abs(uy_a) < 3
-%         keyboard
-%         uy_a = -3;
-%     end
+
+    % Ensure retrieved velocities are valid
     if isnan(ux_a)||isnan(uy_a)||isnan(uz_a)
         keyboard
-%         ux_a = 0;   uy_a = 40;  uz_a = 0;
     end
+    
+   % Create disturbance vector
     wind = HIB'*[ux_a; uy_a; uz_a];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 else
-%     wind = HIB'*[3;10;-1];
-%     wind = HIB'*[0;0;-5];
+   % No flow
     wind = HIB'*[0;0;0];
     u_a = wind(1);	v_a = wind(2);	w_a = wind(3);
 end
