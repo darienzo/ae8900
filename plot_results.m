@@ -1,5 +1,5 @@
 tend = 2;
-N = 10;
+N = 7;
 rad2deg = 180/pi;
 deg2rad = pi/180;
 plot_rel_vel = 1;
@@ -107,7 +107,7 @@ hold off
 
 set(findall(gcf,'type','text'),'FontSize',12,'FontWeight','bold')
 
-%% Get cloud size and velocity in each dimension
+%% Get cloud size in each dimension, and final velocity
 x_width = max(x(:,end,7))-min(x(:,end,7));
 y_width = max(x(:,end,8))-min(x(:,end,8));
 z_width = max(x(:,end,9))-min(x(:,end,9));

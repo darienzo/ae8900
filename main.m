@@ -1,63 +1,48 @@
-%% Main function for Aircraft Simulator
+%% Main function for Chaff Simulator
 function main()
-% This is the script to run the simulation
-%
-% References:
-%   [1] Stengel, Robert F., <i>Flight Dynamics.</i> Princeton University
-%       Press, Princeton, NJ, 2004.
-%   [2] Sonneveldt, Lars. "Nonlinear F-16 Model Description," Faculty of
-%       Aerospce Engineering, Delft University of Technology, 2006.
-%   [3] Nguyen, L. T., Ogburn, M. E., Gilbert, W. P., Kibler, K. S., Brown,
-%       P. W., and Deal, P., "Simulator Study of Stall/Post-Stall
-%       Characteristics of a Fighter Airplane with Relaxed Longitudinal Static
-%       Stability," NASA TP-1538, Dec. 1979.
-%   [4] Aerodynamic data from [3] was typed in the input files from 
-%       http://www.aem.umn.edu/people/faculty/balas/darpa_sec/SEC.Software.html#F16Manual
-%   [5] Fox, M. C., and Forrest, D. K., "Supersonic Aerodynamic
-%       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"
-%       NASA TP-3355, Jun. 1993.
-
-% set(findall(0,'type','figure'), 'HandleVisibility', 'off');
 close all;
-% clear all;
+clear all;
 clc;
 
 global rad2deg deg2rad data use_flowfield Re_data t_data force_data lvar ...
     Fx Fy Fz alt0 vel_data
 
-ANIMATE = 0;
-PLOT = 1;
-RANDOM_IC = 1;
-use_flowfield = 1;
-% addr = 'E:\Documents\grad_school\2nd_Year\Summer_2015\ae8900_cfd\baffle\postProcessing\sets\15';
+PLOT = 1;           % plot output immediately after computing
+RANDOM_IC = 1;      % randomize initial conditions
+use_flowfield = 1;  % use input flow field (provide location in addr if true)
 addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
-% addr = 'E:\Documents\GradSchool\summer_15\chaffsim\flowfields\forward_flight'
-vel0 = 30;
-alt0 = 40;
-% loc0 = [3.5 24 alt0+27.25];     %top
-loc0 = [7.5 25 alt0+24];     %side
-% loc0 = [0 0 alt0+0];
 flowfile = strcat(addr,filesep,'flowfield.mat');
-N = 10;
-tend = 2;
+
+vel0 = 30;          % initial velocity
+alt0 = 40;          % initial altitude
+loc0 = [7.5 25 alt0+24];     % side release point
+N = 10;             % number of chaff particles
+tend = 2;           % simulation end time
+
+seed = 987;         % random seed
+rng(seed);          % initialize random number generator
+
+% Check if using flow field data; if so, load the field
 if use_flowfield
     if ~exist(flowfile)
         data = flowfield2(addr);
     else
-%         load(flowfile);
+        load(flowfile);
     end
 else
     data = 0;
 end
+
+% Angle conversions
 rad2deg = 180/pi;
 deg2rad = pi/180;
 
-seed = 987;
-rng(seed);
+wb = waitbar(0,'Processing');   % open waitbar
+tot_start = tic;    % start timer
 
-wb = waitbar(0,'Processing');
-tot_start = tic;
+%% Loop over each piece of chaff
 for n=1:N
+    % Find initial conditions
     if RANDOM_IC
         alpha0 = (15*randn(1))*deg2rad
         phi0 = (15*randn(1)+90)*deg2rad
@@ -81,15 +66,17 @@ for n=1:N
         u0 = uvw(1);    v0 = uvw(2);    w0 = uvw(3);
         lvar = 0;
     end
+    
+    % Update waitbar
     set(get(findobj(wb,'type','axes'),'title'), 'string', ...
         sprintf('Processing - phi0: %f alpha0: %f psi0: %f u0: %f v0: %f w0: %f', ...
         phi0*rad2deg,alpha0*rad2deg,psi0*rad2deg,u0,v0,w0));
     waitbar((n-1)/N);
     
-    % Set rotation rates to optimize to (rad/s)
+    % Set initial rotation rates to 0
     p = 0*deg2rad;  q = 0*deg2rad;  r = 0*deg2rad;
     
-    %% State initial conditions
+    % State initial conditions
     x0(1) = u0;
     x0(2) = v0;
     x0(3) = w0;
@@ -102,77 +89,40 @@ for n=1:N
     x0(10) = phi0;
     x0(11) = alpha0;
     x0(12) = psi0;
-    % x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
-    % x0(14) = x0(11);                            %alpha
-    % x0(15) = x0(2)/x0(13);                      %tilt angle
     
-    t0 = 0;
+    t0 = 0;     % initial time
     
-    %% Simulation
+    % Simulation
     tstart = tic;
     
     % ode45
     tspan = [t0:0.001:tend];
-    opts = odeset('Events',@ode_events,'InitialStep',1e-5,'RelTol',1e-8,'AbsTol',1e-10);
-%     [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
-    [t,x_tmp,te,xe] = ode45(@eom,tspan,x0,opts);
+    opts = odeset('Events',@ode_events,'InitialStep',1e-5, ...
+        'RelTol',1e-4,'AbsTol',1e-6);
+    [t,x_tmp,te,xe] = ode15s(@eom,tspan,x0,opts);
     x(n,:,:) = x_tmp;
     
-    % % odehybrid
-    % tspan = [t0,tend];
-    % [t,x_tmp] = rkadapt(@eom,tspan,x0);
-    % x(n,:,:) = x_tmp;
-    
-    % % rk4
-    % tspan = [t0:1e-4:tend];
-    % [t,x_tmp] = rk4(@eom,t0,tend,x0,length(tspan));
-    % x(n,:,:) = x_tmp';
-    
-    % % acado
-    % settings = ACADOintegratorsSettings;
-    % settings.Model = { @eom };        % matlab version
-    % % settings.Model = 'eom_cpp';         % cpp version
-    % settings.Integrator = 'BDF';
-    % settings.Tolerance = 1e-2;
-    % settings.MaxNumberOfSteps = 1000000000;
-    % settings.MinimumStepSize = 1e-25;
-    % settings.InitialStepSize = 1e-3;
-    % [ xend, output ] = ACADOintegrators( settings,x0',t0,tend )
-    % t = output.xTrajectory(:,1);
-    % x(n,:,:) = output.xTrajectory(:,2:end);
-    
-    toc(tstart)
+    toc(tstart) % stop timer for individual chaff piece
 end
-waitbar(n/N,'Processing');
-toc(tot_start)
-close(wb);
+waitbar(n/N,'Processing');  % update waitbar
+toc(tot_start)  % stop timer for all chaff particles
+close(wb);      % close waitbar
 
 %% Plot
 if PLOT
+    % Plot 3d trajectories
     figure()
     hold on
-%     for n=1:N
-        plot3(x(:,:,7)',x(:,:,8)',x(:,:,9)','LineWidth',2)
-%         subplot(1,2,1), plot3(x(:,:,7)',x(:,:,8)',x(:,:,9)','LineWidth',2)
-        grid on
-        xlabel('x','FontSize',12,'FontWeight','bold')
-        ylabel('y','FontSize',12,'FontWeight','bold')
-        zlabel('z','FontSize',12,'FontWeight','bold')
-        
-%         subplot(1,2,2), plot(t,x(:,:,7),'LineWidth',2), grid on
-%         hold on
-%         plot(t,x(:,:,8),'r','LineWidth',2)
-%         plot(t,x(:,:,9),'g','LineWidth',2)
-%         xlim([0 tend])
-%         legend('north (m)','east (m)','altitude (m)')
-%         xlabel('time (s)')
-%         ylabel('position (m)')
-%     end
+    plot3(x(:,:,7)',x(:,:,8)',x(:,:,9)','LineWidth',2)
+    grid on
+    xlabel('x','FontSize',12,'FontWeight','bold')
+    ylabel('y','FontSize',12,'FontWeight','bold')
+    zlabel('z','FontSize',12,'FontWeight','bold')
     hold off
 
+    % Plot inertial positions and angles
     figure()
     hold on
-%     for n=1:N
     subplot(2,3,1), plot(t,x(:,:,7),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('x_i_n_e_r_t_i_a_l (north - m)')
@@ -197,12 +147,11 @@ if PLOT
         xlabel('time (s)')
         ylabel('psi (deg)')
         xlim([0 tend])
-    %    end
     hold off
 
+    % Plot overall velocity and angles of attack and sideslip
     figure()
     hold on
-%     for n=1:N
     for i=1:N
         Vt(i,:) = sqrt(x(i,:,1).^2+x(i,:,2).^2+x(i,:,3).^2);
     end
@@ -210,38 +159,21 @@ if PLOT
         xlabel('time (s)')
         ylabel('velocity (m/s)')
         xlim([0 tend])
-%     subplot(1,3,2), plot(t,atan2(x(:,:,3),x(:,:,1))*rad2deg,'LineWidth',2)
-%     subplot(1,3,2), plot(t,x(:,:,14)*rad2deg,'LineWidth',2)
     subplot(1,3,2), plot(t,atan2(sqrt(x(:,:,2).^2+x(:,:,3).^2),...
         x(:,:,1))*rad2deg,'LineWidth',2), grid on
         grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
         xlim([0 tend])
-%     subplot(1,3,3), plot(t,x(:,:,15)*rad2deg,'LineWidth',2), grid on
-%     subplot(1,3,3), plot(t,atan2(x(:,:,1).*x(:,:,3),x(:,:,2).*Vt)*rad2deg,'LineWidth',2), grid on
-%     subplot(1,3,3), plot(t,atan2(x(:,:,2),Vt)*rad2deg,'LineWidth',2), grid on
     subplot(1,3,3), plot(t,atan2(x(:,:,2),x(:,:,1))*rad2deg,'LineWidth',2), grid on
         xlabel('time (s)')
-        ylabel('tilt angle (deg)')
+        ylabel('sideslip angle (deg)')
         xlim([0 tend])
-%     end
     hold off
     
+    % Plot body velocities and rotation rates
     figure()
     hold on
-%     subplot(2,3,1), plot(t,vel_data(:,1),'LineWidth',2), grid on
-%         xlabel('time (s)')
-%         ylabel('u (m/s)')
-%         xlim([0 tend])
-%     subplot(2,3,2), plot(t,vel_data(:,2),'LineWidth',2), grid on
-%         xlabel('time (s)')
-%         ylabel('v (m/s)')
-%         xlim([0 tend])
-%     subplot(2,3,3), plot(t,vel_data(:,3),'LineWidth',2), grid on
-%         xlabel('time (s)')
-%         ylabel('w (m/s)')
-%         xlim([0 tend])
     subplot(2,3,1), plot(t,x(:,:,1),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('u (m/s)')
@@ -267,39 +199,17 @@ if PLOT
         ylabel('yaw rate (deg/s)')
         xlim([0 tend])
     hold off
-        
+    
+    % Set label properties
     set(findall(gcf,'type','text'),'FontSize',12,'FontWeight','bold')
 end
 
-%% Animate
-if ANIMATE
-    % Check for Aerospace Toolbox
-    if cellfun(@(f) license('test',f),{'Aerospace_Toolbox'})
-        h = Aero.Animation;
-        h.FramesPerSecond = 10;
-        h.TimeScaling = 1;
-        idx = h.createBody('falcon.ac','Ac3d');
-        simdata = [t,x(:,7),x(:,8),x(:,9),x(:,10),x(:,11),x(:,12)];
-        h.Bodies{1}.TimeSeriesSource = simdata;
-        h.Camera.PositionFcn = @staticCameraPosition;
-        h.show();
-%         h.VideoRecord = 'on';
-%         h.VideoQuality = 50;
-%         h.VideoCompression = 'Motion JPEG AVI';
-%         h.VideoFilename = 'aerosim_animation';
-        h.play();
-%         h.VideoRecord = 'off';
-    else
-        warning(strcat('Aerospace Toolbox license missing.  It is', ...
-            ' required to view animation.'));
-    end
-end
-
-%% Get cloud size in each dimension
+%% Get cloud size in each dimension, and final velocity
 x_width = max(x(:,end,7))-min(x(:,end,7));
 y_width = max(x(:,end,8))-min(x(:,end,8));
 z_width = max(x(:,end,9))-min(x(:,end,9));
 ave_width = mean([x_width,y_width,z_width]);
+ave_vel = mean(Vi(:,end))
 
 %% Save data to base workspace
 assignin('base','t',t);
