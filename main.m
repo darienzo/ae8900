@@ -10,16 +10,17 @@ global rad2deg deg2rad data use_flowfield Re_data t_data force_data lvar ...
 PLOT = 1;           % plot output immediately after computing
 RANDOM_IC = 1;      % randomize initial conditions
 use_flowfield = 1;  % use input flow field (provide location in addr if true)
-addr = 'D:\Documents\grad_school\2nd_Year\Summer_2015\chaffsim\flowfields\forward_flight';
+addr = 'E:/Projects/chaff/chaffsim/flowfields/c_130';
 flowfile = strcat(addr,filesep,'flowfield.mat');
 
 vel0 = 30;          % initial velocity
-alt0 = 40;          % initial altitude
-loc0 = [7.5 25 alt0+24];     % side release point
+alt0 = 5000;        % initial altitude
+loc0 = [105.3 16 alt0+44.6];    % wing release point
+% loc0 = [92.6 29.5 alt0+44];    % tail release point
 N = 10;             % number of chaff particles
-tend = 2;           % simulation end time
+tend = 1.5;           % simulation end time
 
-seed = 987;         % random seed
+seed = 123;         % random seed
 rng(seed);          % initialize random number generator
 
 % Check if using flow field data; if so, load the field
@@ -44,23 +45,23 @@ tot_start = tic;    % start timer
 for n=1:N
     % Find initial conditions
     if RANDOM_IC
-        alpha0 = (15*randn(1))*deg2rad
-        phi0 = (15*randn(1)+90)*deg2rad
+        alpha0 = (15*randn(1)+0)*deg2rad
+        phi0 = (15*randn(1)+15)*deg2rad
         psi0 = (15*randn(1)+315)*deg2rad
         HIB = dcm(phi0,alpha0,psi0);
         xdot0 = (5*randn(1)+vel0)*cos(pi/4);
-        ydot0 = (5*randn(1)-vel0)*sin(pi/4);
+        ydot0 = (5*randn(1)+vel0)*sin(pi/4);
         zdot0 = 0;
         uvw = HIB'*[xdot0; ydot0; zdot0;];
         u0 = uvw(1);    v0 = uvw(2);    w0 = uvw(3);
         lvar = 0.0005*randn(1);
     else
         alpha0 = 0*deg2rad;
-        phi0 = 90*deg2rad;
+        phi0 = 15*deg2rad;
         psi0 = 315*deg2rad;
         HIB = dcm(phi0,alpha0,psi0);
         xdot0 = (vel0)*cos(pi/4);
-        ydot0 = (-vel0)*sin(pi/4);
+        ydot0 = (vel0)*sin(pi/4);
         zdot0 = 0;
         uvw = HIB'*[xdot0; ydot0; zdot0;];
         u0 = uvw(1);    v0 = uvw(2);    w0 = uvw(3);
@@ -209,9 +210,14 @@ x_width = max(x(:,end,7))-min(x(:,end,7));
 y_width = max(x(:,end,8))-min(x(:,end,8));
 z_width = max(x(:,end,9))-min(x(:,end,9));
 ave_width = mean([x_width,y_width,z_width]);
-ave_vel = mean(Vi(:,end))
+% ave_vel = mean(Vi(:,end))
+
+% print to file
+% fid = fopen('outputs.txt');
+% fprintf(fid,[str(x_width) str(y_width) str(z_width) str(ave_width) str(ave_vel)]);
+% fclose(fid);
 
 %% Save data to base workspace
 assignin('base','t',t);
 assignin('base','x',x);
-assignin('base','widths',[x_width,y_width,z_width,ave_width])
+%assignin('base','widths',[x_width,y_width,z_width,ave_width])

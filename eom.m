@@ -55,17 +55,23 @@ HIB = dcm(x(10),x(11),x(12));
 
 % Get flowfield
 if use_flowfield
-    loc = [x(7),x(8),x(9)-alt0];
+    loc = [x(7),x(8),x(9)];
     
     % Check if within bounds, otherwise move to be so
-    if loc(1)<-35
-        loc(1) = -35;
+    if loc(1)<20
+        loc(1) = 20;
+    elseif loc(1)>150
+        loc(1) = 150;
     end
-    if loc(2)<-30
-        loc(2) = -30;
+    if loc(2)<-60
+        loc(2) = -60;
+    elseif loc(2)>250
+        loc(2) = 250;
     end
-    if loc(3)<-10
-        loc(3) = -10;
+    if loc(3)<0
+        loc(3) = 0;
+    elseif loc(3)>alt0+85
+        loc(3) = alt0+85;
     end
     
     ux_a = Fx(loc(1),loc(2),loc(3));

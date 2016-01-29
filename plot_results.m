@@ -1,7 +1,8 @@
-tend = 2;
-N = 7;
+tend = 1.5;
+N = 9;
 rad2deg = 180/pi;
 deg2rad = pi/180;
+vel = [0 150 0];
 plot_rel_vel = 1;
 
 % Plot 3d trajectories
@@ -61,8 +62,8 @@ if plot_rel_vel
         for j=1:length(x(1,:,1))
             HIB = dcm(x(i,j,10),x(i,j,11),x(i,j,12));
             Vi_comp(i,j,:) = HIB*[x(i,j,1);x(i,j,2);x(i,j,3)];
-            Vi(i,j) = sqrt(Vi_comp(i,j,1)^2 + (Vi_comp(i,j,2)+40)^2 + ...
-                Vi_comp(i,j,3)^2);
+            Vi(i,j) = sqrt((Vi_comp(i,j,1)-vel(1))^2 + (Vi_comp(i,j,2)-vel(2))^2 + ...
+                (Vi_comp(i,j,3)-vel(3))^2);
         end
     end
 end
@@ -108,8 +109,8 @@ hold off
 set(findall(gcf,'type','text'),'FontSize',12,'FontWeight','bold')
 
 %% Get cloud size in each dimension, and final velocity
-x_width = max(x(:,end,7))-min(x(:,end,7));
-y_width = max(x(:,end,8))-min(x(:,end,8));
-z_width = max(x(:,end,9))-min(x(:,end,9));
+x_width = max(x(:,end,7))-min(x(:,end,7))
+y_width = max(x(:,end,8))-min(x(:,end,8))
+z_width = max(x(:,end,9))-min(x(:,end,9))
 ave_width = mean([x_width,y_width,z_width])
 ave_vel = mean(Vi(:,end))
